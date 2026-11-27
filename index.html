@@ -17,7 +17,7 @@
       --fs-h1: 34px;
       --lh-h1: 1.12;
 
-      --fs-label: 15px;x
+      --fs-label: 15px;
       --fs-ui: 16px;
       --fs-muted: 14px;
 
@@ -190,6 +190,70 @@
       position: relative;
       z-index: 10;
     }
+
+    /* ===== Verfügbarkeit (Vorschläge 1–5) ===== */
+    :root{
+      --c-free: #15803d; --c-free-bg: #f0fdf4; --c-free-bd: #bbf7d0;
+      --c-few: #b45309;  --c-few-bg: #fffbeb;  --c-few-bd: #fcd34d;
+      --c-full: #64748b; --c-full-bg: #f1f5f9;
+    }
+    .cal-cell { cursor: pointer; font: inherit; color: var(--c-text); }
+    .cal-cell.avail-free { background: var(--c-free-bg); border-color: var(--c-free-bd); }
+    .cal-cell.avail-full { background: var(--c-full-bg); color: var(--c-muted); }
+    .cal-cell.avail-free:hover:not([disabled]) { background: #dcfce7; border-color: #86efac; }
+    .cal-cell.avail-full:hover:not([disabled]) { background: #e2e8f0; }
+    .cal-cell.today:not(.selected) { box-shadow: inset 0 0 0 2px rgba(29,51,74,.35); }
+    .cal-status { margin-top: 3px; font-size: 10px; font-weight: 800; line-height: 1.1; white-space: nowrap; display: flex; align-items: center; gap: 3px; }
+    .cal-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+    .avail-free .cal-status { color: var(--c-free); }
+    .avail-full .cal-status { color: var(--c-full); }
+    .cal-cell.selected .cal-status { color: #fff; }
+    .cal-status .sm { display: none; }
+    @media (max-width: 520px){
+      .cal-status .lg { display: none; }
+      .cal-status .sm { display: inline; }
+      .cal-status::before { display: none; }
+      .cal-cell { min-height: 58px; }
+    }
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; font-size: 13px; color: var(--c-muted); font-weight: 700; align-items: center; }
+    .cal-legend .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: -1px; }
+    .cal-legend .dot.free { background: #16a34a; }
+    .cal-legend .dot.full { background: #94a3b8; }
+    .cal-legend-pkg { flex-basis: 100%; color: var(--c-text); font-weight: 600; }
+    .cal-legend-pkg b { font-weight: 800; }
+
+    .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+    .slot-grid .btn-slot { width: 100%; text-align: center; white-space: nowrap; padding: 11px 12px; }
+
+    .pkg-avail { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; align-items: center; }
+    .pkg-avail-label { font-size: 13px; font-weight: 700; color: var(--c-muted); margin-right: 2px; }
+    .pkg-chip { border: 1px solid var(--c-border); background: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 600; color: var(--c-text); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; transition: all .2s; }
+    .pkg-chip:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .pkg-chip b { font-weight: 800; padding-left: 6px; border-left: 1px solid var(--c-border); }
+    .pkg-chip .n-free { color: var(--c-free); }
+    .pkg-chip .n-none { color: var(--c-muted); }
+    .pkg-chip.active { border-color: var(--c-primary); box-shadow: 0 0 0 2px rgba(29,51,74,.15); }
+
+    .nextfree { margin-top: 2px; padding: 14px 16px; border-radius: 16px; background: var(--c-few-bg); border: 1px solid #fde68a; }
+    .nextfree p { margin: 0 0 10px; font-weight: 700; font-size: 14px; line-height: 1.4; }
+    .nextfree .btn2 { padding: 10px 16px; font-size: 15px; }
+
+    .tl-wrap { margin-top: 18px; }
+    .tl-head { font-weight: 800; font-size: 13px; margin-bottom: 8px; }
+    .tl-scale { position: relative; display: block; height: 16px; margin-bottom: 6px; }
+    .tl-scale span { position: absolute; top: 0; white-space: nowrap; }
+    .tl-bar { height: 30px; border-radius: 10px; overflow: visible; background: repeating-linear-gradient(135deg, #eef2f7 0 6px, #e2e8f0 6px 12px); }
+    .tl-block, .tl-free { top: 3px; bottom: 3px; border-radius: 7px; color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; }
+    .tl-free { position: absolute; background: #dcfce7; border: 1px solid #22c55e; color: #166534; cursor: pointer; }
+    .tl-free:hover { background: #bbf7d0; }
+    .tl-block:hover { transform: none; filter: brightness(1.05); }
+    .tl-dot.free { background: #22c55e; }
+    .tl-dot.na { background: repeating-linear-gradient(135deg, #cbd5e1 0 3px, #94a3b8 3px 6px); border-radius: 3px; }
+    #cal-blocks:not(:empty) { margin-top: 10px; }
+    .winter-hint { margin-top: 12px; padding: 12px 16px; border-radius: 14px; background: #f0f7ff; border: 1px solid #cfe3f7; border-left: 4px solid var(--c-primary); font-size: 14px; line-height: 1.45; color: var(--c-text); }
+    .winter-hint b { font-weight: 800; }
+    .drinks-hint { margin-top: 12px; padding: 12px 16px; border-radius: 14px; background: #f8fafc; border: 1px solid var(--c-border); border-left: 4px solid var(--c-primary); font-size: 14px; line-height: 1.45; }
+    .drinks-hint b { font-weight: 800; }
   </style>
 </head>
 <body>
@@ -206,6 +270,7 @@
     </div>
     <div class="pill" id="cal-title" style="margin-bottom: 16px; display: inline-block;">–</div>
     <div id="cal-grid"></div>
+    <div class="cal-legend" id="cal-legend"></div>
   </div>
 
   <div class="card" style="margin: 0; align-self: start;">
@@ -228,10 +293,19 @@
     <div style="display:none;"><select id="start" required></select></div>
 
     <div style="margin-top: 24px;">
-      <h3>Tagesbelegung & Startzeiten</h3>
-      <div class="tl-wrap" id="cal-timeline-wrap" style="display:none; margin-top: 0; margin-bottom: 12px;">
+      <h3 id="cal-day-heading" style="margin-bottom:4px;">Freie Zeitfenster</h3>
+      <p class="muted" id="cal-day-title" style="margin:0 0 14px;"></p>
+      <div id="pkg-avail" class="pkg-avail" aria-label="Verfügbarkeit je Paket an diesem Tag"></div>
+      <div id="cal-slots" class="slot-grid"></div>
+      <div id="cal-nextfree" class="nextfree" style="display:none;"></div>
+      <div id="winter-hint" class="winter-hint" style="display:none;">
+        <b>Winterhinweis:</b> Wir fahren auch im Winter, solange die Warnow eisfrei ist. Ist sie zugefroren, melden wir uns bei Ihnen und bieten Ihnen einen Ersatztermin an.
+      </div>
+
+      <div class="tl-wrap" id="cal-timeline-wrap" style="display:none;">
+        <div class="tl-head">Tagesübersicht</div>
         <div class="tl-scale" id="cal-timeline-scale"></div>
-        <div class="tl-bar" id="cal-timeline-bar" aria-label="Belegungen als Zeitleiste">
+        <div class="tl-bar" id="cal-timeline-bar" aria-label="Freie und belegte Zeiten als Zeitleiste">
           <div class="tl-tip" id="tl-tip" role="dialog" aria-modal="false" aria-label="Belegungsdetails">
             <button class="t-close" type="button" id="tl-tip-close" aria-label="Schließen">×</button>
             <div class="t-title" id="tl-tip-title">–</div>
@@ -240,13 +314,13 @@
           </div>
         </div>
         <div class="tl-legend">
+          <span><span class="tl-dot free"></span><span id="tl-legend-free">Frei</span></span>
           <span><span class="tl-dot conf"></span>Gebucht</span>
           <span><span class="tl-dot res"></span>Reserviert</span>
+          <span><span class="tl-dot na"></span>Nicht buchbar</span>
         </div>
+        <div id="cal-blocks"></div>
       </div>
-      <div id="cal-blocks" style="margin-bottom: 16px;"></div>
-      <p class="muted" id="cal-day-title" style="margin:0 0 8px; font-weight: bold;"></p>
-      <div id="cal-slots" class="row" style="flex-wrap:wrap;gap:8px;"></div>
     </div>
 
     <div class="kv" style="margin-top: 20px;">
@@ -348,12 +422,20 @@
           <span>+ Grillpaket</span>
         </label>
 	<label class="option-pill">
-          <input type="checkbox" id="opt-bbq" value="Powerstation">
+          <input type="checkbox" id="opt-power" value="Powerstation">
           <span>+ Powerstation</span>
         </label>
         <label class="option-pill">
           <input type="checkbox" id="opt-snacks" value="Matrosenbox - Snacks">
           <span>+ Snacks</span>
+        </label>
+        <label class="option-pill">
+          <input type="checkbox" id="opt-beer" value="Rostocker Bierspezialitäten">
+          <span>+ Rostocker Bierspezialitäten</span>
+        </label>
+        <label class="option-pill">
+          <input type="checkbox" id="opt-drinks" value="Getränkepaket">
+          <span>+ Getränkepaket</span>
         </label>
         <label class="option-pill">
           <input type="checkbox" id="opt-clean" value="Grillendreinigung">
@@ -371,6 +453,9 @@
           <input type="checkbox" id="opt-dog" value="Hund">
           <span>+ Hund</span>
         </label>
+      </div>
+      <div id="drinks-hint" class="drinks-hint" style="display:none;">
+        <b>Getränkepaket:</b> Die Zusammenstellung übernehmen wir für Sie. Alles Weitere besprechen wir nach Ihrer Anfrage.
       </div>
     </div>
     <div style="margin-top:16px">
@@ -549,8 +634,6 @@
 
       if(error) throw error;
 
-      console.log("Supabase Kalender-Daten:", data); // DEBUG LOG
-
       const ev = Array.isArray(data) ? data : [];
 
       publicEvents = ev
@@ -674,12 +757,40 @@
   return ok;
 }
 
+  // --- Verfügbarkeit: freie Zeitfenster je Tag und Paket ---
+  const PKG_SHORT = { "4": "Explorer", "6": "Halbtags", "8": "Ganztags" };
+  function pkgName(v){
+    const o = [...pkgEl.options].find(x => x.value === String(v));
+    return o ? o.textContent : `${v} Std.`;
+  }
+  function fmtDayDE(iso){
+    return new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { weekday:"short", day:"2-digit", month:"2-digit", year:"numeric" });
+  }
+  function fmtWindow(h, duration){ return `${fmtTime(h)} – ${fmtTime(h + duration)}`; }
+  function freeStartHours(iso, duration){
+    const { allowed } = computeAllowedStartHours(iso, getSunsetRostock(iso), duration);
+    return filterByBookings(iso, duration, allowed);
+  }
+  // Jeder Tag mit mindestens einem freien Zeitfenster ist grün und heißt „frei“ (einladend, keine Warnfarbe)
+  function availabilityLevel(n){ return n === 0 ? "full" : "free"; }
+  function findNextFree(fromISO, duration){
+    const d = new Date(fromISO + "T12:00:00");
+    for(let i = 1; i <= 180; i++){
+      d.setDate(d.getDate() + 1);
+      const iso = calToISODate(d);
+      const n = freeStartHours(iso, duration).length;
+      if(n > 0) return { iso, n };
+    }
+    return null;
+  }
+
   function updateSlotButtonVisuals() {
     const current = startEl.value;
     if(!calSlotsEl) return;
-    Array.from(calSlotsEl.children).forEach(btn => {
-      if(btn.textContent === current) btn.classList.add("selected-slot");
-      else btn.classList.remove("selected-slot");
+    calSlotsEl.querySelectorAll(".btn-slot").forEach(btn => {
+      const on = btn.dataset.start === current;
+      btn.classList.toggle("selected-slot", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
   }
 
@@ -718,7 +829,7 @@
     }
     const wantsCopy = copyCustomerEl?.checked ? "Ja" : "Nein";
     const options = [];
-    ['dog', 'dishes', 'glasses', 'bbq', 'snacks', 'clean', 'music', 'cool'].forEach(id => {
+    ['dog', 'dishes', 'glasses', 'bbq', 'power', 'snacks', 'beer', 'drinks', 'clean', 'music', 'cool'].forEach(id => {
       const cb = document.getElementById('opt-' + id);
       if (cb && cb.checked) options.push(cb.value);
     });
@@ -737,7 +848,8 @@
       SQF_options: options.join(", "),
       date: dateISO, start: startVal, paket: pkgLabel, source: "wm-pages", page: location.href
     };
-    selectedPillEl.textContent = `Auswahl: ${dateISO} • ${pkgLabel} • ${startVal}`;
+    const endHour = Number(startVal.slice(0, 2)) + Number(pkgEl.value);
+    selectedPillEl.textContent = `Auswahl: ${fmtDayDE(dateISO)} · ${startVal}–${fmtTime(endHour)} · ${pkgLabel}`;
   }
 
   async function refresh(){
@@ -803,6 +915,14 @@
     if(errEl.style.display === "block") setError("");
   });
   copyCustomerEl?.addEventListener("change", updateCtas);
+
+  // Getränkepaket: kurzen Hinweis zeigen (Rostocker Bierspezialitäten: nach Absprache, kein Hinweis)
+  const drinksHintEl = document.getElementById("drinks-hint");
+  function updateDrinksHint(){
+    const on = !!document.getElementById("opt-drinks")?.checked;
+    if(drinksHintEl) drinksHintEl.style.display = on ? "block" : "none";
+  }
+  document.getElementById("opt-drinks")?.addEventListener("change", updateDrinksHint);
 
     childrenEl?.addEventListener("input", () => {
     const numChildren = parseInt(childrenEl.value) || 0;
@@ -917,31 +1037,86 @@
     if(pin) tipEl.setAttribute("data-pinned","1"); else tipEl.removeAttribute("data-pinned");
   }
 
-  function renderTimeline(dayISO){
+  function renderTimeline(dayISO, hours, duration){
     const blocks = getBlocksForDay(dayISO);
+    tipClose();
+    tlBarEl.querySelectorAll(".tl-block,.tl-free").forEach(n => n.remove());
+
+    const dayBase = new Date(dayISO + "T00:00:00");
+    const at = (h) => { const d = new Date(dayBase); d.setHours(h, 0, 0, 0); return d.getTime(); };
+    const sunset = getSunsetRostock(dayISO);
+    const lastUseful = new Date(sunset.getTime() - RETURN_BUFFER_MIN * 60000);
+    let endHour = Math.max(TL_END_HOUR, lastUseful.getHours() + (lastUseful.getMinutes() > 0 ? 1 : 0));
+    hours.forEach(h => { endHour = Math.max(endHour, h + duration); });
+    endHour = Math.min(endHour, 23);
+
+    const rangeStart = at(TL_START_HOUR), rangeEnd = at(endHour);
+    const range = Math.max(1, rangeEnd - rangeStart);
+    const pct = (ms) => ((Math.min(Math.max(ms, rangeStart), rangeEnd) - rangeStart) / range) * 100;
+
+    // Skala
     tlScaleEl.innerHTML = "";
-    [TL_START_HOUR, TL_START_HOUR+3, TL_START_HOUR+6, TL_END_HOUR].forEach(h => {
+    const ticks = [];
+    for(let h = TL_START_HOUR; h <= endHour; h += 3) ticks.push(h);
+    if(ticks[ticks.length - 1] !== endHour){
+      if(endHour - ticks[ticks.length - 1] < 2) ticks.pop();
+      ticks.push(endHour);
+    }
+    ticks.forEach((h, i) => {
       const sp = document.createElement("span");
       sp.textContent = `${pad2(h)}:00`;
+      sp.style.left = pct(at(h)) + "%";
+      sp.style.transform = i === 0 ? "none" : (i === ticks.length - 1 ? "translateX(-100%)" : "translateX(-50%)");
       tlScaleEl.appendChild(sp);
     });
-    tlBarEl.querySelectorAll(".tl-block").forEach(n => n.remove());
-    tipClose();
 
-    const rangeStart = new Date(dayISO + "T00:00:00").setHours(TL_START_HOUR,0,0,0);
-    const rangeEnd = new Date(dayISO + "T00:00:00").setHours(TL_END_HOUR,0,0,0);
-    const range = Math.max(1, rangeEnd - rangeStart);
+    // Freie Bereiche = Zeiten, in denen eine Tour mit dem gewählten Paket möglich ist
+    const legendFree = document.getElementById("tl-legend-free");
+    if(legendFree) legendFree.textContent = `Frei für ${pkgName(duration)}`;
+    const wins = hours.map(h => [at(h), at(h) + duration * 3600000]).sort((x, y) => x[0] - y[0]);
+    const segs = [];
+    for(const w of wins){
+      const last = segs[segs.length - 1];
+      if(last && w[0] <= last[1]) last[1] = Math.max(last[1], w[1]);
+      else segs.push([w[0], w[1]]);
+    }
+    segs.forEach(([segS, segE]) => {
+      const div = document.createElement("div");
+      div.className = "tl-free";
+      div.style.left = pct(segS) + "%";
+      div.style.width = (pct(segE) - pct(segS)) + "%";
+      if(pct(segE) - pct(segS) >= 12) div.textContent = "frei";
+      div.title = `Frei ${fmtHM(segS)}–${fmtHM(segE)} – antippen, um ein Zeitfenster zu wählen`;
+      div.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const rect = tlBarEl.getBoundingClientRect();
+        const t = rangeStart + ((ev.clientX - rect.left) / rect.width) * range;
+        let best = null, bestDist = Infinity;
+        hours.forEach(h => {
+          const ws = at(h), we = ws + duration * 3600000;
+          if(t >= ws && t <= we){
+            const dist = Math.abs((ws + we) / 2 - t);
+            if(dist < bestDist){ bestDist = dist; best = h; }
+          }
+        });
+        if(best === null) best = hours.find(h => at(h) >= segS);
+        if(best !== undefined && best !== null) selectStart(best);
+      });
+      tlBarEl.appendChild(div);
+    });
+
     tlWrapEl.style.display = "block";
     blocks.forEach(b => {
-      const s = Math.max(b.startMs, rangeStart);
-      const e = Math.min(b.endMs, rangeEnd);
-      if(e <= s) return;
+      const bs = Math.max(b.startMs, rangeStart);
+      const be = Math.min(b.endMs, rangeEnd);
+      if(be <= bs) return;
       const div = document.createElement("div");
       div.className = "tl-block " + (b.status === "confirmed" ? "conf" : "res");
-      div.style.left = `${((s - rangeStart) / range) * 100}%`;
-      div.style.width = `${Math.max(0.8, ((e - s) / range) * 100)}%`;
+      div.style.left = `${pct(bs)}%`;
+      div.style.width = `${Math.max(0.8, pct(be) - pct(bs))}%`;
 
       const label = b.status === "confirmed" ? "Gebucht" : "Reserviert";
+      if(pct(be) - pct(bs) >= 16) div.textContent = label.toLowerCase();
       const timeText = `${fmtHM(b.startMs)}–${fmtHM(b.endMs)}`;
       const durText = `Dauer: ${fmtDuration(b.endMs - b.startMs)}`;
 
@@ -964,47 +1139,117 @@
     return { reserved, confirmed };
   }
 
+  function selectStart(h){
+    startEl.value = fmtTime(h);
+    updateSlotButtonVisuals();
+    updateCtas();
+    if(errEl.style.display === "block") setError("");
+  }
+
   function buildSlotButtons(dayISO, hours){
     calSlotsEl.innerHTML = "";
-    if(!hours.length){
-      const span = document.createElement("span");
-      span.className = "muted";
-      span.textContent = "Leider keine Startzeiten mehr für dieses Paket frei.";
-      calSlotsEl.appendChild(span);
-      return;
-    }
+    const duration = Number(pkgEl.value);
     hours.forEach(h => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn-slot";
-      btn.textContent = fmtTime(h);
-      btn.addEventListener("click", () => {
-        startEl.value = fmtTime(h);
-        updateSlotButtonVisuals();
-        updateCtas();
-        if(errEl.style.display === "block") setError("");
-      });
+      btn.dataset.start = fmtTime(h);
+      btn.textContent = fmtWindow(h, duration);
+      btn.setAttribute("aria-label", `${fmtWindow(h, duration)} Uhr auswählen`);
+      btn.addEventListener("click", () => selectStart(h));
       calSlotsEl.appendChild(btn);
     });
     updateSlotButtonVisuals();
   }
 
+  function renderPkgAvail(dayISO){
+    const wrap = document.getElementById("pkg-avail");
+    if(!wrap) return;
+    wrap.innerHTML = "";
+    const lab = document.createElement("span");
+    lab.className = "pkg-avail-label";
+    lab.textContent = "An diesem Tag:";
+    wrap.appendChild(lab);
+    [...pkgEl.options].forEach(o => {
+      const d = Number(o.value);
+      const n = freeStartHours(dayISO, d).length;
+      const active = o.value === pkgEl.value;
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "pkg-chip" + (active ? " active" : "");
+      chip.setAttribute("aria-pressed", active ? "true" : "false");
+      chip.title = n ? `${o.textContent}: ${n} Zeitfenster frei` : `${o.textContent}: ausgebucht`;
+      const nm = document.createElement("span");
+      nm.textContent = `${PKG_SHORT[o.value] || o.textContent} ${d} Std.`;
+      const cnt = document.createElement("b");
+      cnt.className = n ? "n-free" : "n-none";
+      cnt.textContent = n ? `${n} frei` : "ausgebucht";
+      chip.append(nm, cnt);
+      chip.addEventListener("click", () => {
+        if(pkgEl.value === o.value) return;
+        pkgEl.value = o.value;
+        pkgEl.dispatchEvent(new Event("change"));
+      });
+      wrap.appendChild(chip);
+    });
+  }
+
+  async function goToDay(iso){
+    const d = new Date(iso + "T00:00:00");
+    calCursor = new Date(d.getFullYear(), d.getMonth(), 1);
+    calSelectedISO = iso;
+    await renderCalendar();
+    dateEl.value = iso;
+    await refresh();
+    showDaySlots(iso);
+  }
+
+  function renderNextFree(dayISO, hours){
+    const box = document.getElementById("cal-nextfree");
+    if(!box) return;
+    box.innerHTML = "";
+    if(hours.length){ box.style.display = "none"; return; }
+    const duration = Number(pkgEl.value);
+    box.style.display = "block";
+    const p = document.createElement("p");
+    p.textContent = `Für das Paket „${pkgName(duration)}“ ist an diesem Tag leider kein Zeitfenster mehr frei.`;
+    box.appendChild(p);
+    const next = findNextFree(dayISO, duration);
+    if(next){
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn2";
+      btn.textContent = `Nächster freier Termin: ${fmtDayDE(next.iso)} · ${next.n} Zeitfenster frei →`;
+      btn.addEventListener("click", () => goToDay(next.iso));
+      box.appendChild(btn);
+    } else {
+      p.textContent += " Bitte wählen Sie einen anderen Tag oder nehmen Sie Kontakt mit uns auf.";
+    }
+  }
+
   async function showDaySlots(dayISO){
-    calDayTitleEl.textContent = `Wähle eine freie Startzeit:`;
+    const duration = Number(pkgEl.value);
+    calDayTitleEl.textContent = `für ${pkgName(duration)} am ${fmtDayDE(dayISO)}`;
     calSlotsEl.innerHTML = "";
+    let hours = [];
     try{
-      const sunset = getSunsetRostock(dayISO);
-      const duration = Number(pkgEl.value);
-      const { allowed } = computeAllowedStartHours(dayISO, sunset, duration);
-      buildSlotButtons(dayISO, filterByBookings(dayISO, duration, allowed));
+      hours = freeStartHours(dayISO, duration);
+      buildSlotButtons(dayISO, hours);
     } catch(e){
       const span = document.createElement("span");
       span.className = "muted";
-      span.textContent = "Startzeiten konnten nicht berechnet werden.";
+      span.textContent = "Zeitfenster konnten nicht berechnet werden.";
       calSlotsEl.appendChild(span);
     }
+    renderPkgAvail(dayISO);
+    renderNextFree(dayISO, hours);
+    const winterHint = document.getElementById("winter-hint");
+    if(winterHint){
+      const month = Number(dayISO.slice(5, 7));
+      winterHint.style.display = (month >= 11 || month <= 3) ? "block" : "none";
+    }
     renderBlocksList(dayISO);
-    renderTimeline(dayISO);
+    renderTimeline(dayISO, hours, duration);
   }
 
   async function renderCalendar(){
@@ -1048,20 +1293,11 @@
       cell.type = "button";
       cell.className = "cal-cell";
 
-      const { reserved, confirmed } = countBlocksOnDay(iso);
-
-      const exactSunset = getSunsetRostock(iso);
-      const { allowed } = computeAllowedStartHours(iso, exactSunset, duration);
-      const freeSlots = filterByBookings(iso, duration, allowed);
-
-      const isFullyBooked = freeSlots.length === 0;
-      const isPartiallyBooked = !isFullyBooked && (reserved > 0 || confirmed > 0);
+      const freeSlots = isPast ? [] : freeStartHours(iso, duration);
+      const level = availabilityLevel(freeSlots.length);
 
       if(isPast) cell.setAttribute("disabled", "true");
-      else {
-        if(isFullyBooked) cell.classList.add("fully-booked");
-        else if(isPartiallyBooked) cell.classList.add("partially-booked");
-      }
+      else cell.classList.add("avail-" + level);
 
       if(iso === todayISO && !isPast) cell.classList.add("today");
       if(calSelectedISO === iso) cell.classList.add("selected");
@@ -1077,17 +1313,22 @@
         hEl.className = "holiday-label";
         hEl.textContent = hol;
         cell.appendChild(hEl);
-        cell.title = hol;
       }
 
-      if(reserved || confirmed){
-        const badge = document.createElement("div");
-        badge.className = "cal-badge";
-        const parts = [];
-        if(confirmed) parts.push(`${confirmed} geb.`);
-        if(reserved) parts.push(`${reserved} res.`);
-        badge.textContent = parts.join(" | ");
-        cell.appendChild(badge);
+      if(!isPast){
+        const st = document.createElement("div");
+        st.className = "cal-status";
+        const lg = document.createElement("span"); lg.className = "lg";
+        const sm = document.createElement("span"); sm.className = "sm";
+        if(level === "full"){ lg.textContent = "ausgebucht"; sm.textContent = "voll"; }
+        else { lg.textContent = sm.textContent = "frei"; }
+        st.append(lg, sm);
+        cell.appendChild(st);
+        const desc = level === "full" ? "ausgebucht" : `${freeSlots.length} Zeitfenster frei`;
+        cell.title = (hol ? hol + " · " : "") + desc;
+        cell.setAttribute("aria-label", `${fmtDayDE(iso)}${hol ? " (" + hol + ")" : ""}: ${desc} für ${pkgName(duration)}`);
+      } else if(hol){
+        cell.title = hol;
       }
 
       cell.addEventListener("click", async () => {
@@ -1100,6 +1341,23 @@
       });
 
       calGridEl.appendChild(cell);
+    }
+
+    const legend = document.getElementById("cal-legend");
+    if(legend){
+      legend.innerHTML = "";
+      const pk = document.createElement("span");
+      pk.className = "cal-legend-pkg";
+      pk.append("Verfügbarkeit für ");
+      const bb = document.createElement("b"); bb.textContent = pkgName(duration);
+      pk.append(bb, " (Paket änderbar unter 2.)");
+      legend.appendChild(pk);
+      [["free","freie Zeitfenster"],["full","ausgebucht"]].forEach(([k, t]) => {
+        const sp = document.createElement("span");
+        const dot = document.createElement("span"); dot.className = "dot " + k;
+        sp.append(dot, t);
+        legend.appendChild(sp);
+      });
     }
   }
 
