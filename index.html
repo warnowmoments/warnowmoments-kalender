@@ -252,6 +252,12 @@
     #cal-blocks:not(:empty) { margin-top: 10px; }
     .winter-hint { margin-top: 12px; padding: 12px 16px; border-radius: 14px; background: #f0f7ff; border: 1px solid #cfe3f7; border-left: 4px solid var(--c-primary); font-size: 14px; line-height: 1.45; color: var(--c-text); }
     .winter-hint b { font-weight: 800; }
+    .individual { margin-top: 12px; padding: 14px 16px; border-radius: 16px; background: #f0f9ff; border: 1px solid #bae6fd; }
+    .individual .ind-title { margin: 0 0 6px; font-weight: 800; font-size: 15px; }
+    .individual p { margin: 0 0 10px; font-size: 14px; line-height: 1.45; }
+    .individual .btn2 { padding: 10px 16px; font-size: 15px; }
+    .tl-indiv { position: absolute; top: 3px; bottom: 3px; border-radius: 7px; background: #e0f2fe; border: 1px dashed #0ea5e9; color: #075985; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; cursor: pointer; }
+    .tl-dot.indiv { background: #7dd3fc; }
     .drinks-hint { margin-top: 12px; padding: 12px 16px; border-radius: 14px; background: #f8fafc; border: 1px solid var(--c-border); border-left: 4px solid var(--c-primary); font-size: 14px; line-height: 1.45; }
     .drinks-hint b { font-weight: 800; }
   </style>
@@ -298,6 +304,7 @@
       <div id="pkg-avail" class="pkg-avail" aria-label="Verfügbarkeit je Paket an diesem Tag"></div>
       <div id="cal-slots" class="slot-grid"></div>
       <div id="cal-nextfree" class="nextfree" style="display:none;"></div>
+      <div id="cal-individual" class="individual" style="display:none;"></div>
       <div id="winter-hint" class="winter-hint" style="display:none;">
         <b>Winterhinweis:</b> Wir fahren auch im Winter, solange die Warnow eisfrei ist. Ist sie zugefroren, melden wir uns bei Ihnen und bieten Ihnen einen Ersatztermin an.
       </div>
@@ -317,6 +324,7 @@
           <span><span class="tl-dot free"></span><span id="tl-legend-free">Frei</span></span>
           <span><span class="tl-dot conf"></span>Gebucht</span>
           <span><span class="tl-dot res"></span>Reserviert</span>
+          <span id="tl-legend-indiv" style="display:none;"><span class="tl-dot indiv"></span>Nach Absprache</span>
           <span><span class="tl-dot na"></span>Nicht buchbar</span>
         </div>
         <div id="cal-blocks"></div>
@@ -773,6 +781,57 @@
   }
   // Jeder Tag mit mindestens einem freien Zeitfenster ist grün und heißt „frei“ (einladend, keine Warnfarbe)
   function availabilityLevel(n){ return n === 0 ? "full" : "free"; }
+
+  // Sonnenaufgang Rostock (gleiche Rechnung wie getSunsetRostock, nur für den Morgen)
+  function getSunriseRostock(dateISO){
+    const d = new Date(dateISO + "T12:00:00Z");
+    const startOfYear = new Date(Date.UTC(d.getUTCFullYear(), 0, 0));
+    const dayOfYear = Math.floor((d - startOfYear) / 86400000);
+    const gamma = (2 * Math.PI / 365) * (dayOfYear - 1);
+    const eqTime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+    const decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma) - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+    const zenith = 90.833 * (Math.PI / 180);
+    const latRad = LAT * (Math.PI / 180);
+    let haArg = (Math.cos(zenith) - (Math.sin(latRad) * Math.sin(decl))) / (Math.cos(latRad) * Math.cos(decl));
+    haArg = Math.max(-1, Math.min(1, haArg));
+    const ha = Math.acos(haArg);
+    const sunriseUTCMinutes = 720 - 4 * LNG - eqTime - (ha * 180 / Math.PI) * 4;
+    const r = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 0, 0, 0));
+    r.setUTCMinutes(sunriseUTCMinutes);
+    return r;
+  }
+
+  // Freie Zeit zwischen Sonnenaufgang und (Sonnenuntergang minus Rückgabepuffer), die weder belegt
+  // (inkl. 30 Min. Puffer) noch durch ein festes Zeitfenster des gewählten Pakets abgedeckt ist.
+  // Angezeigt als „individuelle Fahrt nach Absprache“, ab einer Länge von INDIVIDUAL_MIN_MINUTES.
+  const INDIVIDUAL_MIN_MINUTES = 120;
+  const INDIVIDUAL_EARLIEST_HOUR = 9;   // individuelle Fahrten frühestens ab 9 Uhr (bzw. ab Sonnenaufgang, falls später)
+  function individualSegments(dayISO, hours, duration){
+    const q = 15 * 60000, buf = RETURN_BUFFER_MIN * 60000;
+    const earliest = new Date(dayISO + "T00:00:00");
+    earliest.setHours(INDIVIDUAL_EARLIEST_HOUR, 0, 0, 0);
+    let from = Math.max(Math.ceil(getSunriseRostock(dayISO).getTime() / q) * q, earliest.getTime());
+    const to = Math.floor((getSunsetRostock(dayISO).getTime() - buf) / q) * q;
+    if(dayISO === calToISODate(new Date())) from = Math.max(from, Math.ceil(Date.now() / q) * q);
+    if(to <= from) return [];
+    const busy = publicEvents.map(e => [e.startMs - buf, e.endMs + buf]);
+    const dayBase = new Date(dayISO + "T00:00:00");
+    hours.forEach(h => { const d = new Date(dayBase); d.setHours(h, 0, 0, 0); busy.push([d.getTime(), d.getTime() + duration * 3600000]); });
+    busy.sort((x, y) => x[0] - y[0]);
+    const out = [];
+    let cur = from;
+    for(const [bs, be] of busy){
+      if(be <= cur) continue;
+      if(bs >= to) break;
+      if(bs > cur) out.push([cur, Math.min(bs, to)]);
+      cur = Math.max(cur, be);
+      if(cur >= to) break;
+    }
+    if(cur < to) out.push([cur, to]);
+    return out
+      .map(([a, b]) => [Math.ceil(a / q) * q, Math.floor(b / q) * q])
+      .filter(([a, b]) => b - a >= INDIVIDUAL_MIN_MINUTES * 60000);
+  }
   function findNextFree(fromISO, duration){
     const d = new Date(fromISO + "T12:00:00");
     for(let i = 1; i <= 180; i++){
@@ -1037,10 +1096,10 @@
     if(pin) tipEl.setAttribute("data-pinned","1"); else tipEl.removeAttribute("data-pinned");
   }
 
-  function renderTimeline(dayISO, hours, duration){
+  function renderTimeline(dayISO, hours, duration, indiv = []){
     const blocks = getBlocksForDay(dayISO);
     tipClose();
-    tlBarEl.querySelectorAll(".tl-block,.tl-free").forEach(n => n.remove());
+    tlBarEl.querySelectorAll(".tl-block,.tl-free,.tl-indiv").forEach(n => n.remove());
 
     const dayBase = new Date(dayISO + "T00:00:00");
     const at = (h) => { const d = new Date(dayBase); d.setHours(h, 0, 0, 0); return d.getTime(); };
@@ -1050,14 +1109,17 @@
     hours.forEach(h => { endHour = Math.max(endHour, h + duration); });
     endHour = Math.min(endHour, 23);
 
-    const rangeStart = at(TL_START_HOUR), rangeEnd = at(endHour);
+    let startHour = TL_START_HOUR;
+    if(indiv.length) startHour = Math.min(startHour, new Date(indiv[0][0]).getHours());
+    const rangeStart = at(startHour), rangeEnd = at(endHour);
     const range = Math.max(1, rangeEnd - rangeStart);
     const pct = (ms) => ((Math.min(Math.max(ms, rangeStart), rangeEnd) - rangeStart) / range) * 100;
 
     // Skala
     tlScaleEl.innerHTML = "";
     const ticks = [];
-    for(let h = TL_START_HOUR; h <= endHour; h += 3) ticks.push(h);
+    const tickStep = (endHour - startHour) > 12 ? 4 : 3;
+    for(let h = startHour; h <= endHour; h += tickStep) ticks.push(h);
     if(ticks[ticks.length - 1] !== endHour){
       if(endHour - ticks[ticks.length - 1] < 2) ticks.pop();
       ticks.push(endHour);
@@ -1103,6 +1165,21 @@
         if(best !== undefined && best !== null) selectStart(best);
       });
       tlBarEl.appendChild(div);
+    });
+
+    tlWrapEl.style.display = "block";
+    const legendIndiv = document.getElementById("tl-legend-indiv");
+    if(legendIndiv) legendIndiv.style.display = indiv.length ? "" : "none";
+    indiv.forEach(([segS, segE]) => {
+      const div = document.createElement("div");
+      div.className = "tl-indiv";
+      div.style.left = pct(segS) + "%";
+      div.style.width = (pct(segE) - pct(segS)) + "%";
+      if(pct(segE) - pct(segS) >= 20) div.textContent = "nach Absprache";
+      div.title = `Nach Absprache ${fmtHM(segS)}–${fmtHM(segE)} – bitte Kontakt aufnehmen`;
+      div.addEventListener("click", (ev) => { ev.stopPropagation(); document.getElementById("cal-individual")?.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+      tlBarEl.appendChild(div);
+      if(div.textContent && div.scrollWidth > div.clientWidth) div.textContent = "";
     });
 
     tlWrapEl.style.display = "block";
@@ -1227,6 +1304,32 @@
     }
   }
 
+  function listDE(items){
+    try { return new Intl.ListFormat("de", { style: "long", type: "conjunction" }).format(items); }
+    catch(e){ return items.length > 1 ? items.slice(0, -1).join(", ") + " und " + items[items.length - 1] : (items[0] || ""); }
+  }
+
+  function renderIndividual(dayISO, segs){
+    const box = document.getElementById("cal-individual");
+    if(!box) return;
+    box.innerHTML = "";
+    if(!segs.length){ box.style.display = "none"; return; }
+    box.style.display = "block";
+    const title = document.createElement("p");
+    title.className = "ind-title";
+    title.textContent = "Individuelle Fahrt nach Absprache";
+    const p = document.createElement("p");
+    const times = listDE(segs.map(([a, b]) => `${fmtHM(a)} – ${fmtHM(b)} Uhr`));
+    p.textContent = `Außerhalb der festen Zeitfenster ist an diesem Tag noch Zeit frei: ${times}. Nach individueller Absprache ist hier eine Fahrt möglich. Bitte nehmen Sie dazu Kontakt mit uns auf.`;
+    const link = document.createElement("a");
+    link.className = "btn2";
+    link.href = document.getElementById("cta2")?.href || "https://warnowmoments.de/contact";
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "Kontakt aufnehmen";
+    box.append(title, p, link);
+  }
+
   async function showDaySlots(dayISO){
     const duration = Number(pkgEl.value);
     calDayTitleEl.textContent = `für ${pkgName(duration)} am ${fmtDayDE(dayISO)}`;
@@ -1243,13 +1346,16 @@
     }
     renderPkgAvail(dayISO);
     renderNextFree(dayISO, hours);
+    let indiv = [];
+    try { indiv = individualSegments(dayISO, hours, duration); } catch(e){ indiv = []; }
+    renderIndividual(dayISO, indiv);
     const winterHint = document.getElementById("winter-hint");
     if(winterHint){
       const month = Number(dayISO.slice(5, 7));
       winterHint.style.display = (month >= 11 || month <= 3) ? "block" : "none";
     }
     renderBlocksList(dayISO);
-    renderTimeline(dayISO, hours, duration);
+    renderTimeline(dayISO, hours, duration, indiv);
   }
 
   async function renderCalendar(){
