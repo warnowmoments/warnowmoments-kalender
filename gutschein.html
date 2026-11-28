@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Warnow Moments – Gutschein bestellen</title>
+
+  <!-- Turnstile -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+  <style>
+    :root{
+      --font: system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      --fs-base: 16px;
+      --lh-base: 1.45;
+      --fs-label: 15px;
+      --fs-ui: 16px;
+      --fs-muted: 14px;
+      --fw-regular: 500;
+      --fw-strong: 800;
+      --c-text: #0f172a;
+      --c-muted: #4b5563;
+      --c-border: #e5e7eb;
+      --c-bg-pill: #f3f4f6;
+      --c-primary: #1d334a;
+      --c-accent: #da5a08;
+      --c-error: #b91c1c;
+      --c-ok: #15803d;
+      --radius: 24px;
+      --radius-btn: 999px;
+      --pad: 24px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body{
+      font-family: var(--font); font-size: var(--fs-base); line-height: var(--lh-base); color: var(--c-text);
+      margin: 0; padding: 16px; overflow-x: hidden; background: transparent;
+    }
+    .layout { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
+    @media (min-width: 900px) { .layout { grid-template-columns: 1fr 1fr; } }
+    .col { display: grid; gap: 24px; align-content: start; min-width: 0; }
+    .card { border: 1px solid var(--c-border); border-radius: var(--radius); padding: var(--pad); background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,0.04); min-width: 0; }
+    h2 { margin: 0 0 16px; font-size: 22px; line-height: 1.2; letter-spacing: -0.02em; }
+    h3 { margin: 18px 0 10px; font-size: 16px; }
+    #value-block h3 { margin-top: 0; }
+    #tour-block { margin-top: 26px; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--c-muted); font-size: var(--fs-muted); line-height: 1.4; }
+    label.f { display: block; font-weight: var(--fw-strong); margin: 14px 0 6px; font-size: var(--fs-label); padding-left: 4px; }
+    .opt { font-weight: var(--fw-regular); color: var(--c-muted); }
+    input[type="text"], input[type="email"], input[type="tel"], textarea {
+      width: 100%; font: inherit; font-size: var(--fs-ui); border: 1px solid var(--c-border); border-radius: 16px; background: #fff;
+      transition: border-color .2s, box-shadow .2s; margin: 0;
+    }
+    input[type="text"], input[type="email"], input[type="tel"] { height: 54px; padding: 0 16px; }
+    textarea { min-height: 96px; padding: 14px 16px; border-radius: 20px; resize: vertical; }
+    input:focus, textarea:focus { outline: none; border-color: var(--c-primary); box-shadow: 0 0 0 4px rgba(29,51,74,.08); }
+    .input-error { border-color: var(--c-error) !important; background: #fef2f2 !important; }
+    .grid2 { display: grid; grid-template-columns: 1fr; gap: 0 16px; }
+    @media (min-width: 500px) { .grid2 { grid-template-columns: 1fr 1fr; } .grid-zip { grid-template-columns: 140px 1fr; } }
+
+    /* Auswahl Wertgutschein */
+    .amounts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .choice { position: relative; display: block; cursor: pointer; margin: 0; }
+    .choice input { position: absolute; opacity: 0; pointer-events: none; }
+    .choice .box { display: block; border: 1px solid var(--c-border); border-radius: 16px; padding: 14px 10px; text-align: center; background: #fff; transition: all .2s; height: 100%; }
+    .choice:hover .box { border-color: #cbd5e1; background: #f8fafc; transform: translateY(-1px); }
+    .choice input:focus-visible + .box { box-shadow: 0 0 0 4px rgba(29,51,74,.18); }
+    .choice input:checked + .box { background: var(--c-primary); border-color: var(--c-primary); color: #fff; box-shadow: 0 4px 12px rgba(29,51,74,.25); }
+    .amount-val { font-weight: 900; font-size: 20px; }
+    .chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+    @media (max-width: 420px) { .chips { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .chip { border: 1px solid var(--c-border); background: #fff; border-radius: 14px; padding: 12px 6px; font: inherit; font-weight: 900; font-size: 18px; color: var(--c-text); cursor: pointer; transition: all .2s; }
+    .chip:hover { border-color: #cbd5e1; background: #f8fafc; transform: translateY(-1px); }
+    .chip.on { background: var(--c-primary); border-color: var(--c-primary); color: #fff; box-shadow: 0 4px 12px rgba(29,51,74,.25); }
+    .amount-field { position: relative; }
+    .amount-field input { padding-right: 44px !important; font-weight: 800; font-size: 18px; }
+    .amount-field span { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--c-muted); pointer-events: none; }
+    #value-block.active .amount-field input { border-color: var(--c-primary); box-shadow: 0 0 0 4px rgba(29,51,74,.08); }
+    input[type="number"] { width: 100%; font: inherit; font-size: var(--fs-ui); border: 1px solid var(--c-border); border-radius: 16px; background: #fff; height: 54px; padding: 0 16px; margin: 0; -moz-appearance: textfield; }
+    input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    /* Auswahl Tourgutschein */
+    .tours { display: grid; gap: 10px; }
+    .tours .box { text-align: left; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .tour-name { font-weight: var(--fw-strong); }
+    .tour-desc { font-size: 13px; opacity: .8; margin-top: 2px; }
+    .tour-price { font-weight: 900; font-size: 18px; white-space: nowrap; }
+    .note { margin-top: 14px; padding: 12px 16px; border-radius: 14px; background: #f8fafc; border: 1px solid var(--c-border); border-left: 4px solid var(--c-primary); font-size: 14px; line-height: 1.45; }
+    .counter { text-align: right; font-size: 12px; color: var(--c-muted); margin-top: 4px; }
+
+    /* Zusammenfassung */
+    .summary { border-radius: 18px; background: #f8fafc; border: 1px solid var(--c-border); padding: 16px 18px; }
+    .sum-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+    .sum-row span:first-child { color: var(--c-muted); }
+    .sum-row span:last-child { font-weight: 700; text-align: right; }
+    .sum-total { border-top: 1px solid var(--c-border); margin-top: 8px; padding-top: 10px; font-size: 18px; }
+    .sum-total span:last-child { font-weight: 900; }
+
+    .checkbox-row { display: flex; gap: 14px; align-items: flex-start; margin-top: 16px; background: #f8fafc; padding: 16px; border-radius: 16px; }
+    .checkbox-row input { margin-top: 2px; width: 22px; height: 22px; cursor: pointer; accent-color: var(--c-primary); flex: none; }
+    .checkbox-row label { margin: 0; font-weight: var(--fw-regular); font-size: var(--fs-muted); line-height: 1.5; cursor: pointer; }
+    a { color: var(--c-primary); font-weight: 700; }
+    .linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--c-primary); font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+    .btn { display: block; width: 100%; padding: 15px 24px; border-radius: var(--radius-btn); border: 1px solid var(--c-primary); font: inherit; font-weight: var(--fw-strong); font-size: 17px; cursor: pointer; background: var(--c-primary); color: #fff; transition: all .2s; }
+    .btn:hover { opacity: .92; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(29,51,74,.15); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; transform: none; box-shadow: none; }
+    .error { color: var(--c-error); font-weight: var(--fw-strong); font-size: var(--fs-muted); margin: 12px 0 0; }
+    .turnstile-wrap { margin-top: 16px; }
+    .cf-turnstile { min-height: 70px; display: block; }
+
+    details.legal { margin-top: 16px; border: 1px solid var(--c-border); border-radius: 16px; padding: 12px 16px; background: #fff; }
+    details.legal summary { cursor: pointer; font-weight: var(--fw-strong); }
+    details.legal .legal-text { font-size: 13px; line-height: 1.5; color: #374151; white-space: pre-line; margin-top: 10px; }
+
+    /* Erfolg */
+    .success { text-align: left; }
+    .success h2 { color: var(--c-ok); }
+    .bank { margin: 14px 0; border-radius: 16px; background: #f8fafc; border: 1px solid var(--c-border); border-left: 4px solid var(--c-primary); padding: 14px 16px; }
+    .bank .sum-row span:last-child { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; }
+    .provider { margin-top: 24px; text-align: center; font-size: 12px; color: var(--c-muted); }
+    .btn-outline { display: inline-block; padding: 12px 22px; border-radius: var(--radius-btn); border: 2px solid var(--c-primary); background: #fff; color: var(--c-primary); font: inherit; font-weight: var(--fw-strong); font-size: 16px; cursor: pointer; transition: all .2s; }
+    .btn-outline:hover { background: #f1f5f9; }
+    .topbar { display: flex; justify-content: flex-end; margin: -4px 4px 10px; }
+    .topbar .linkbtn { font-size: 14px; }
+    .withdraw-entry { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; justify-content: center; padding: 16px 18px; border: 1px solid var(--c-border); border-radius: 18px; background: #fff; text-align: center; }
+    .withdraw-entry span { color: var(--c-muted); font-size: 15px; }
+    .withdraw { max-width: 760px; margin: 0 auto; }
+    .withdraw .decl { margin-top: 18px; padding: 14px 16px; border-radius: 14px; background: #f8fafc; border: 1px solid var(--c-border); border-left: 4px solid var(--c-primary); font-size: 15px; line-height: 1.45; }
+    .withdraw .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+    .withdraw .actions .btn { width: auto; flex: 1 1 260px; }
+    .withdraw .actions .btn-outline { flex: 0 1 auto; }
+    .wd-ok { border-radius: 16px; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 16px 18px; }
+    .wd-ok h3 { color: var(--c-ok); margin: 0 0 8px; font-size: 18px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="topbar" id="withdraw-top"><button type="button" class="linkbtn" id="withdraw-open-top">Vertrag widerrufen</button></div>
+
+<div id="order-view" class="layout">
+  <div class="col">
+    <div class="card">
+      <h2>1. Gutschein wählen</h2>
+      <p class="muted" id="products-state">Gutscheine werden geladen …</p>
+
+      <div id="value-block" hidden>
+        <h3>Wertgutschein</h3>
+        <p class="muted" id="value-desc">Betrag frei wählbar. Für alle Floßtouren; ist die Tour teurer, zahlen Sie die Differenz, ein Restguthaben bleibt erhalten.</p>
+        <div class="amounts" id="value-list" role="radiogroup" aria-label="Wertgutschein"></div>
+        <div id="free-value" hidden>
+          <input type="radio" name="product" id="value-radio" value="" hidden />
+          <div class="chips" id="value-chips" aria-label="Schnellauswahl Betrag"></div>
+          <label class="f" for="amount">Ihr Wunschbetrag</label>
+          <div class="amount-field"><input id="amount" type="number" inputmode="numeric" min="25" max="1000" step="1" placeholder="z. B. 80" aria-describedby="value-desc" /><span>€</span></div>
+        </div>
+      </div>
+
+      <div id="tour-block" hidden>
+        <h3>Tourgutschein</h3>
+        <p class="muted">Eine bestimmte Tour verschenken, gültig Montag bis Donnerstag (außer Feiertage). Freitag bis Sonntag gegen Aufpreis.</p>
+        <div class="tours" id="tour-list" role="radiogroup" aria-label="Tourgutschein"></div>
+      </div>
+
+      <div class="note">
+        <b>So funktioniert's:</b> Sie bestellen hier und überweisen den Betrag. Sobald die Zahlung bei uns eingegangen ist, schicken wir Ihnen den persönlichen Gutschein mit Gutscheincode als PDF per E-Mail, in der Regel innerhalb von 2 Werktagen.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Persönliche Note <span class="opt">(optional)</span></h2>
+      <label class="f" for="recipient">Für wen ist der Gutschein?</label>
+      <input id="recipient" type="text" maxlength="80" placeholder="z. B. Anna &amp; Tom" />
+      <label class="f" for="greeting">Grußtext auf dem Gutschein</label>
+      <textarea id="greeting" maxlength="200" placeholder="z. B. Alles Liebe zum Geburtstag – Zeit für Wasser, Sonne und gute Laune!"></textarea>
+      <div class="counter"><span id="greeting-count">0</span> / 200 Zeichen</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card">
+      <h2>3. Ihre Daten</h2>
+      <p class="muted">Diese Angaben brauchen wir für die Rechnung.</p>
+      <label class="f" for="name">Vor- und Nachname</label>
+      <input id="name" type="text" autocomplete="name" maxlength="120" placeholder="Max Mustermann" />
+      <label class="f" for="street">Straße und Hausnummer</label>
+      <input id="street" type="text" autocomplete="street-address" maxlength="120" placeholder="Am Strande 1" />
+      <div class="grid2 grid-zip">
+        <div>
+          <label class="f" for="zip">PLZ</label>
+          <input id="zip" type="text" autocomplete="postal-code" inputmode="numeric" maxlength="10" placeholder="18055" />
+        </div>
+        <div>
+          <label class="f" for="city">Ort</label>
+          <input id="city" type="text" autocomplete="address-level2" maxlength="80" placeholder="Rostock" />
+        </div>
+      </div>
+      <label class="f" for="email">E-Mail-Adresse <span class="opt">(hierhin schicken wir den Gutschein)</span></label>
+      <input id="email" type="email" autocomplete="email" maxlength="254" placeholder="mail@beispiel.de" />
+      <label class="f" for="phone">Telefonnummer <span class="opt">(optional, für Rückfragen)</span></label>
+      <input id="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="0151 1234567" />
+    </div>
+
+    <div class="card">
+      <h2>4. Bestellung prüfen</h2>
+      <div class="summary" id="summary">
+        <div class="sum-row"><span>Gutschein</span><span id="sum-product">Bitte oben auswählen</span></div>
+        <div class="sum-row"><span>Für</span><span id="sum-recipient">–</span></div>
+        <div class="sum-row"><span>Lieferung</span><span>PDF per E-Mail, keine Versandkosten</span></div>
+        <div class="sum-row"><span>Bezahlung</span><span>Überweisung (Vorkasse)</span></div>
+        <div class="sum-row sum-total"><span>Gesamtpreis</span><span id="sum-price">–</span></div>
+        <div class="muted" style="text-align:right">inkl. 19 % MwSt.</div>
+      </div>
+      <p class="muted" style="margin-top:12px">Die Bankverbindung erhalten Sie direkt nach der Bestellung auf dieser Seite und per E-Mail. Gutscheinbedingungen: einlösbar ausschließlich für Floßtouren mit Eventfloß-Miete, nicht für Speisen, Getränke oder Grillpakete; Einlösung nach Terminvereinbarung und Verfügbarkeit; gültig bis zum 31.12. des dritten Jahres nach Ausstellung; keine Barauszahlung.</p>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="terms" />
+        <label for="terms">Ich akzeptiere die <a id="agb-link" href="#" target="_blank" rel="noopener">AGB</a> und habe die <button type="button" class="linkbtn" id="show-widerruf">Widerrufsbelehrung</button> zur Kenntnis genommen.</label>
+      </div>
+      <p class="muted" style="margin:10px 4px 0">Informationen zur Verarbeitung Ihrer Daten finden Sie in unserer <a id="ds-link" href="#" target="_blank" rel="noopener">Datenschutzerklärung</a>. Wir verwenden Ihre Angaben zur Abwicklung der Bestellung.</p>
+
+      <div class="turnstile-wrap">
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAAChfQbeBvxdGxiJu" data-error-callback="wmTurnstileError"></div>
+      </div>
+
+      <p class="error" id="err" hidden></p>
+      <button class="btn" id="order-btn" type="button" style="margin-top:18px">Zahlungspflichtig bestellen</button>
+
+      <details class="legal" id="widerruf">
+        <summary>Widerrufsbelehrung und Muster-Widerrufsformular</summary>
+        <div class="legal-text" id="widerruf-text"></div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<div id="success-view" class="card success" hidden>
+  <h2>Vielen Dank für Ihre Bestellung!</h2>
+  <p>Ihre Bestellnummer: <b id="ok-number"></b></p>
+  <p>Bitte überweisen Sie <b id="ok-amount"></b> bis zum <b id="ok-due"></b> auf folgendes Konto:</p>
+  <div class="bank">
+    <div class="sum-row"><span>Kontoinhaber</span><span>CJ Warnow Moments UG (haftungsbeschränkt)</span></div>
+    <div class="sum-row"><span>IBAN</span><span>DE90 1001 0123 4116 6166 50</span></div>
+    <div class="sum-row"><span>BIC</span><span>QNTODEB2XXX</span></div>
+    <div class="sum-row"><span>Verwendungszweck</span><span id="ok-ref"></span></div>
+  </div>
+  <p>Sobald die Zahlung bei uns eingegangen ist, schicken wir Ihnen den Gutschein als PDF an <b id="ok-email"></b>, in der Regel innerhalb von 2 Werktagen.</p>
+  <p class="muted" id="ok-mail-note">Eine Bestätigung mit allen Angaben und der Widerrufsbelehrung haben wir Ihnen gerade per E-Mail geschickt. Bitte prüfen Sie auch Ihren Spam-Ordner.</p>
+  <button class="btn" id="again-btn" type="button" style="margin-top:12px;max-width:320px">Weiteren Gutschein bestellen</button>
+</div>
+
+<div id="withdraw-view" class="card withdraw" hidden>
+  <h2>Vertrag widerrufen</h2>
+  <div id="wd-form">
+    <p>Hier können Sie Ihren über diese Seite geschlossenen Vertrag über den Kauf eines Gutscheins widerrufen. Die Widerrufsfrist beträgt 14 Tage ab dem Tag der Bestellung.</p>
+    <label class="f" for="wd-name">Ihr Name</label>
+    <input id="wd-name" type="text" autocomplete="name" maxlength="120" placeholder="Max Mustermann" />
+    <label class="f" for="wd-email">E-Mail-Adresse <span class="opt">(hierhin schicken wir die Eingangsbestätigung)</span></label>
+    <input id="wd-email" type="email" autocomplete="email" maxlength="254" placeholder="mail@beispiel.de" />
+    <label class="f" for="wd-order">Bestellnummer <span class="opt">(steht in Ihrer Bestellbestätigung, z. B. GB-2026-0001; falls nicht zur Hand, bitte leer lassen)</span></label>
+    <input id="wd-order" type="text" maxlength="40" placeholder="GB-2026-0001" autocapitalize="characters" />
+    <div class="decl"><b>Ihre Erklärung:</b> Hiermit widerrufe ich den von mir abgeschlossenen Vertrag über den Kauf eines Gutscheins.</div>
+    <div class="turnstile-wrap"><div id="wd-turnstile"></div></div>
+    <p class="error" id="wd-err" hidden></p>
+    <div class="actions">
+      <button class="btn" id="wd-confirm" type="button">Widerruf bestätigen</button>
+      <button class="btn-outline" id="wd-cancel" type="button">Abbrechen</button>
+    </div>
+    <p class="muted" style="margin-top:14px">Sie können den Widerruf auch per E-Mail an kontakt@warnowmoments.de oder per Post an CJ Warnow Moments UG (haftungsbeschränkt), Am Strande 18, 18055 Rostock erklären.</p>
+  </div>
+  <div id="wd-done" hidden>
+    <div class="wd-ok">
+      <h3>Ihre Widerrufserklärung ist bei uns eingegangen.</h3>
+      <p style="margin:0">Eingegangen am <b id="wd-time"></b>. Eine Eingangsbestätigung mit dem Inhalt Ihrer Erklärung haben wir an <b id="wd-mail"></b> geschickt.</p>
+    </div>
+    <p class="muted" id="wd-mail-note" style="margin-top:12px">Ist Ihr Widerruf fristgerecht eingegangen, erstatten wir Ihnen bereits geleistete Zahlungen spätestens 14 Tage nach Eingang. Haben Sie noch nicht bezahlt, müssen Sie nichts weiter tun.</p>
+    <button class="btn-outline" id="wd-back" type="button" style="margin-top:6px">Zurück zur Gutscheinseite</button>
+  </div>
+</div>
+
+<div class="withdraw-entry" id="withdraw-entry">
+  <span>Sie haben hier einen Gutschein bestellt und möchten den Vertrag widerrufen?</span>
+  <button type="button" class="btn-outline" id="withdraw-open">Vertrag widerrufen</button>
+</div>
+
+<p class="provider">Anbieter: CJ Warnow Moments UG (haftungsbeschränkt) · Am Strande 18 · 18055 Rostock · kontakt@warnowmoments.de</p>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  window.wmTurnstileError = function(code){
+    const el = document.getElementById("err");
+    if (el) { el.hidden = false; el.textContent = "Sicherheitsprüfung Fehler: " + code; }
+  };
+</script>
+<script>
+(() => {
+  // --- Einstellungen ---
+  const SUPABASE_URL = "https://fnktiyujyznbbhwkeyww.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_cJyOwgz2NXfDiTj7mRUVrQ_VMAMoVdd";
+  const WORKERURL = "https://reservierung-v2.kontakt-70d.workers.dev/";
+  const AGB_URL = "https://warnowmoments-kalender.pages.dev/AGB-Warnow-Moments.pdf";  // AGB als PDF im selben Cloudflare-Projekt
+  const DATENSCHUTZ_URL = "https://warnowmoments.de/datenschutzerklaerung";
+
+  const WIDERRUF = "Widerrufsrecht\n" +
+    "Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.\n" +
+    "Um Ihr Widerrufsrecht auszuüben, müssen Sie uns (CJ Warnow Moments UG (haftungsbeschränkt), Am Strande 18, 18055 Rostock, Telefon: +49 162 9497049, E-Mail: kontakt@warnowmoments.de) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder eine E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das untenstehende Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.\n" +
+    "Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.\n\n" +
+    "Folgen des Widerrufs\n" +
+    "Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.\n\n" +
+    "Muster-Widerrufsformular\n" +
+    "(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)\n" +
+    "– An CJ Warnow Moments UG (haftungsbeschränkt), Am Strande 18, 18055 Rostock, E-Mail: kontakt@warnowmoments.de\n" +
+    "– Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über die Erbringung der folgenden Dienstleistung (*) / den Kauf des folgenden Gutscheins (*): Vermietung des Floßes „Aurora“ (*) / Gutschein, Bestellnummer: ______ (*)\n" +
+    "– Bestellt am (*) / erhalten am (*)\n" +
+    "– Name des/der Verbraucher(s)\n" +
+    "– Anschrift des/der Verbraucher(s)\n" +
+    "– Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)\n" +
+    "– Datum\n" +
+    "(*) Unzutreffendes streichen.";
+
+  const $ = (id) => document.getElementById(id);
+  const errEl = $("err");
+  let products = [];
+  let orderToken = newToken();
+
+  $("agb-link").href = AGB_URL;
+  $("ds-link").href = DATENSCHUTZ_URL;
+  $("widerruf-text").textContent = WIDERRUF;
+  $("show-widerruf").addEventListener("click", () => { const d = $("widerruf"); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+
+  function newToken(){
+    try { return crypto.randomUUID(); } catch(e){ return String(Date.now()) + "-" + Math.random().toString(36).slice(2); }
+  }
+  function eur(n){
+    const v = Math.round(Number(n || 0) * 100) / 100;
+    const [i, d] = v.toFixed(2).split(".");
+    return i.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + d + " €";
+  }
+  function dateDE(iso){ const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}.${m[2]}.${m[1]}` : ""; }
+  function setError(msg){ errEl.hidden = !msg; errEl.textContent = msg || ""; }
+  function freeAmount(){ const v = $("amount").value.trim(); return /^\d{1,5}$/.test(v) ? Number(v) : NaN; }
+  function selected(){
+    const r = document.querySelector('input[name="product"]:checked');
+    const p = r ? products.find(x => x.code === r.value) : null;
+    if (!p) return null;
+    return p.free_amount ? { ...p, amount: freeAmount() } : p;
+  }
+  function amountOk(p){ return p && Number.isFinite(p.amount) && p.amount >= p.min_amount && p.amount <= p.max_amount; }
+  function updateChips(){
+    const on = $("value-radio").checked, a = freeAmount();
+    document.querySelectorAll("#value-chips .chip").forEach(c => c.classList.toggle("on", on && Number(c.dataset.v) === a));
+    $("value-block").classList.toggle("active", on);
+  }
+  function renderFreeValue(p){
+    $("free-value").hidden = false;
+    $("value-radio").value = p.code;
+    const amt = $("amount");
+    amt.min = String(p.min_amount); amt.max = String(p.max_amount);
+    $("value-desc").textContent = `Betrag frei wählbar ab ${eur(p.min_amount).replace(",00", "")} (volle Euro, bis ${eur(p.max_amount).replace(",00", "")}). Für alle Floßtouren; ist die Tour teurer, zahlen Sie die Differenz, ein Restguthaben bleibt erhalten.`;
+    [25, 50, 75, 100, 150].filter(v => v >= p.min_amount && v <= p.max_amount).forEach(v => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.dataset.v = String(v); b.textContent = v + " €";
+      b.addEventListener("click", () => { amt.value = String(v); $("value-radio").checked = true; amt.classList.remove("input-error"); updateChips(); updateSummary(); setError(""); });
+      $("value-chips").append(b);
+    });
+    amt.addEventListener("input", () => { if (amt.value !== "") $("value-radio").checked = true; amt.classList.remove("input-error"); updateChips(); updateSummary(); if (!errEl.hidden) setError(""); });
+    amt.addEventListener("focus", () => { $("value-radio").checked = true; updateChips(); updateSummary(); });
+  }
+
+  function choice(p){
+    const lab = document.createElement("label");
+    lab.className = "choice";
+    const inp = document.createElement("input");
+    inp.type = "radio"; inp.name = "product"; inp.value = p.code;
+    inp.addEventListener("change", () => { updateChips(); updateSummary(); setError(""); });
+    const box = document.createElement("span");
+    box.className = "box";
+    if (p.kind === "value") {
+      const v = document.createElement("span"); v.className = "amount-val"; v.textContent = eur(p.amount).replace(",00", "");
+      box.append(v);
+    } else {
+      const left = document.createElement("span");
+      const n = document.createElement("div"); n.className = "tour-name"; n.textContent = p.label;
+      left.append(n);
+      if (p.description) { const d = document.createElement("div"); d.className = "tour-desc"; d.textContent = p.description; left.append(d); }
+      const pr = document.createElement("span"); pr.className = "tour-price"; pr.textContent = eur(p.amount);
+      box.append(left, pr);
+    }
+    lab.append(inp, box);
+    return lab;
+  }
+
+  async function loadProducts(){
+    try {
+      if (typeof supabase === "undefined") throw new Error("Supabase nicht geladen");
+      const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const { data, error } = await sb.from("wm_voucher_shop_products").select("code,kind,label,description,amount,free_amount,min_amount,max_amount,sort").eq("active", true).order("sort");
+      if (error) throw error;
+      products = (data || []).map(p => ({ ...p, amount: Number(p.amount), min_amount: Number(p.min_amount ?? p.amount), max_amount: Number(p.max_amount ?? 1000) })).filter(p => Number.isFinite(p.amount) && p.amount > 0);
+      if (!products.length) throw new Error("keine Gutscheine");
+      const values = products.filter(p => p.kind === "value"), tours = products.filter(p => p.kind === "tour");
+      values.forEach(p => p.free_amount ? renderFreeValue(p) : $("value-list").append(choice(p)));
+      tours.forEach(p => $("tour-list").append(choice(p)));
+      $("value-block").hidden = !values.length;
+      $("tour-block").hidden = !tours.length;
+      $("products-state").hidden = true;
+    } catch(e) {
+      $("products-state").textContent = "Die Gutscheine konnten gerade nicht geladen werden. Bitte laden Sie die Seite neu oder schreiben Sie uns an kontakt@warnowmoments.de.";
+      $("products-state").style.color = "var(--c-error)";
+      $("order-btn").disabled = true;
+    }
+    postHeight();
+  }
+
+  function updateSummary(){
+    const p = selected();
+    const ok = p && (!p.free_amount || amountOk(p));
+    $("sum-product").textContent = !p ? "Bitte oben auswählen"
+      : p.kind === "tour" ? "Tourgutschein " + p.label
+      : p.free_amount ? (ok ? p.label + " " + eur(p.amount).replace(",00", "") : p.label + " – Betrag eingeben")
+      : p.label;
+    $("sum-price").textContent = ok ? eur(p.amount) : "–";
+    $("sum-recipient").textContent = $("recipient").value.trim() || "–";
+  }
+  $("recipient").addEventListener("input", updateSummary);
+  $("greeting").addEventListener("input", () => { $("greeting-count").textContent = $("greeting").value.length; });
+  ["name","street","zip","city","email","phone"].forEach(id => $(id).addEventListener("input", () => { $(id).classList.remove("input-error"); if (!errEl.hidden) setError(""); }));
+  $("terms").addEventListener("change", () => { if (!errEl.hidden) setError(""); });
+
+  function validate(){
+    const fields = [
+      ["name", v => v.length >= 3, "Bitte Ihren vollständigen Namen angeben."],
+      ["street", v => v.length >= 3, "Bitte Straße und Hausnummer angeben."],
+      ["zip", v => /^[0-9A-Za-z][0-9A-Za-z -]{2,9}$/.test(v), "Bitte eine gültige Postleitzahl angeben."],
+      ["city", v => v.length >= 2, "Bitte den Ort angeben."],
+      ["email", v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Bitte eine gültige E-Mail-Adresse angeben."],
+    ];
+    const sel = selected();
+    if (!sel) { setError("Bitte wählen Sie einen Gutschein aus."); $("value-block").scrollIntoView({ behavior: "smooth", block: "center" }); return false; }
+    if (sel.free_amount && !amountOk(sel)) {
+      $("amount").classList.add("input-error"); $("amount").focus();
+      setError(`Bitte einen Betrag zwischen ${eur(sel.min_amount).replace(",00", "")} und ${eur(sel.max_amount).replace(",00", "")} in vollen Euro eingeben.`);
+      return false;
+    }
+    for (const [id, ok, msg] of fields) {
+      const el = $(id);
+      if (!ok(el.value.trim())) { el.classList.add("input-error"); setError(msg); el.focus(); return false; }
+    }
+    if (!$("terms").checked) { setError("Bitte akzeptieren Sie die AGB und bestätigen Sie die Widerrufsbelehrung."); $("terms").focus(); return false; }
+    return true;
+  }
+
+  function turnstileToken(){ try { return (window.turnstile && window.turnstile.getResponse()) || ""; } catch(e){ return ""; } }
+  function turnstileReset(){ try { window.turnstile && window.turnstile.reset(); } catch(e){} }
+
+  async function order(){
+    setError("");
+    if (!validate()) return;
+    const token = turnstileToken();
+    if (!token) { setError("Bitte schließen Sie die Sicherheitsprüfung ab."); return; }
+    const p = selected();
+    const btn = $("order-btn"), old = btn.textContent;
+    btn.disabled = true; btn.textContent = "Bestellung wird gesendet …";
+    try {
+      const res = await fetch(WORKERURL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "voucher_order",
+          product_code: p.code,
+          amount: p.free_amount ? String(p.amount) : p.amount.toFixed(2),
+          buyer_name: $("name").value.trim(),
+          buyer_street: $("street").value.trim(),
+          buyer_zip: $("zip").value.trim(),
+          buyer_city: $("city").value.trim(),
+          buyer_email: $("email").value.trim(),
+          buyer_phone: $("phone").value.trim(),
+          recipient_name: $("recipient").value.trim(),
+          greeting: $("greeting").value.trim(),
+          accepted_terms: true,
+          order_token: orderToken,
+          turnstileToken: token,
+        }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || !out.success) {
+        turnstileReset();
+        throw new Error(out.message || "Die Bestellung konnte nicht gesendet werden.");
+      }
+      $("ok-number").textContent = out.order_number;
+      $("ok-ref").textContent = out.order_number;
+      $("ok-amount").textContent = eur(out.amount);
+      $("ok-due").textContent = dateDE(out.payment_due_on);
+      $("ok-email").textContent = out.buyer_email;
+      $("ok-mail-note").textContent = out.customer_mail === false
+        ? "Die Bestätigungs-E-Mail konnte leider nicht zugestellt werden. Wir melden uns bei Ihnen. Bitte notieren Sie sich die Bestellnummer."
+        : "Eine Bestätigung mit allen Angaben und der Widerrufsbelehrung haben wir Ihnen gerade per E-Mail geschickt. Bitte prüfen Sie auch Ihren Spam-Ordner.";
+      $("order-view").hidden = true;
+      $("success-view").hidden = false;
+      window.scrollTo(0, 0);
+      try { window.parent?.postMessage({ type: "wm-iframe-scrolltop" }, "*"); } catch(e){}
+      postHeight();
+    } catch(e) {
+      setError(e.message + " Falls das Problem bleibt, schreiben Sie uns an kontakt@warnowmoments.de.");
+    } finally {
+      btn.disabled = false; btn.textContent = old;
+    }
+  }
+  $("order-btn").addEventListener("click", order);
+
+  $("again-btn").addEventListener("click", () => {
+    orderToken = newToken();
+    document.querySelectorAll('input[name="product"]').forEach(r => { r.checked = false; });
+    ["recipient", "greeting", "amount"].forEach(id => { $(id).value = ""; });
+    updateChips();
+    $("greeting-count").textContent = "0";
+    $("terms").checked = false;
+    turnstileReset();
+    updateSummary();
+    $("success-view").hidden = true;
+    $("order-view").hidden = false;
+    postHeight();
+  });
+
+  // Höhe an die einbettende Website melden (wie beim Kalender)
+  let t;
+  function postHeight(){
+    const h = Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0) + 30;
+    try { window.parent?.postMessage({ type: "wm-iframe-height", height: h }, "*"); } catch(e){}
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(() => { clearTimeout(t); t = setTimeout(postHeight, 50); }).observe(document.documentElement);
+
+  // ---------------- Widerrufsbutton (§ 356a BGB) ----------------
+  const SITEKEY = "0x4AAAAAAChfQbeBvxdGxiJu";
+  let withdrawToken = newToken(), wdWidget = null, viewBefore = "order-view";
+  function wdError(msg){ $("wd-err").hidden = !msg; $("wd-err").textContent = msg || ""; }
+  function renderWdTurnstile(tries = 0){
+    if (wdWidget !== null) return;
+    if (window.turnstile && typeof window.turnstile.render === "function") {
+      try { wdWidget = window.turnstile.render("#wd-turnstile", { sitekey: SITEKEY }); } catch(e) {}
+    } else if (tries < 40) setTimeout(() => renderWdTurnstile(tries + 1), 250);
+  }
+  function openWithdraw(){
+    viewBefore = !$("success-view").hidden ? "success-view" : "order-view";
+    $("order-view").hidden = true; $("success-view").hidden = true;
+    $("withdraw-entry").hidden = true; $("withdraw-top").hidden = true; $("withdraw-view").hidden = false;
+    $("wd-form").hidden = false; $("wd-done").hidden = true; wdError("");
+    renderWdTurnstile();
+    window.scrollTo(0, 0);
+    try { window.parent?.postMessage({ type: "wm-iframe-scrolltop" }, "*"); } catch(e){}
+    setTimeout(() => $("wd-name").focus(), 50);
+    postHeight();
+  }
+  function closeWithdraw(){
+    $("withdraw-view").hidden = true; $("withdraw-entry").hidden = false; $("withdraw-top").hidden = false;
+    $(viewBefore).hidden = false;
+    if (location.hash === "#widerruf") { try { history.replaceState(null, "", location.pathname + location.search); } catch(e){} }
+    postHeight();
+  }
+  $("withdraw-open").addEventListener("click", openWithdraw);
+  $("withdraw-open-top").addEventListener("click", openWithdraw);
+  $("wd-cancel").addEventListener("click", closeWithdraw);
+  $("wd-back").addEventListener("click", closeWithdraw);
+  ["wd-name", "wd-email", "wd-order"].forEach(id => $(id).addEventListener("input", () => { $(id).classList.remove("input-error"); if (!$("wd-err").hidden) wdError(""); }));
+  window.addEventListener("hashchange", () => { if (location.hash === "#widerruf") openWithdraw(); });
+
+  $("wd-confirm").addEventListener("click", async () => {
+    wdError("");
+    const name = $("wd-name").value.trim(), email = $("wd-email").value.trim(), nr = $("wd-order").value.trim();
+    if (name.length < 2) { $("wd-name").classList.add("input-error"); $("wd-name").focus(); wdError("Bitte geben Sie Ihren Namen an."); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("wd-email").classList.add("input-error"); $("wd-email").focus(); wdError("Bitte geben Sie eine gültige E-Mail-Adresse für die Eingangsbestätigung an."); return; }
+    let token = "";
+    try { token = (window.turnstile && window.turnstile.getResponse(wdWidget ?? undefined)) || ""; } catch(e) {}
+    if (!token) { wdError("Bitte schließen Sie die Sicherheitsprüfung ab."); return; }
+    const btn = $("wd-confirm"), old = btn.textContent;
+    btn.disabled = true; btn.textContent = "Widerruf wird gesendet …";
+    try {
+      const res = await fetch(WORKERURL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "voucher_withdrawal", name, email, order_number: nr, withdrawal_token: withdrawToken, turnstileToken: token }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || !out.success) {
+        try { window.turnstile && window.turnstile.reset(wdWidget ?? undefined); } catch(e) {}
+        throw new Error(out.message || "Ihr Widerruf konnte gerade nicht gesendet werden.");
+      }
+      $("wd-time").textContent = out.received_at_text;
+      $("wd-mail").textContent = out.email;
+      if (out.confirmation_mail === false) {
+        $("wd-mail-note").textContent = "Die Eingangsbestätigung konnte leider nicht zugestellt werden. Ihr Widerruf ist trotzdem bei uns eingegangen; wir melden uns bei Ihnen.";
+      }
+      $("wd-form").hidden = true; $("wd-done").hidden = false;
+      withdrawToken = newToken();
+      ["wd-name", "wd-email", "wd-order"].forEach(id => { $(id).value = ""; });
+      postHeight();
+    } catch(e) {
+      wdError(e.message + " Sie können den Widerruf auch per E-Mail an kontakt@warnowmoments.de erklären.");
+    } finally {
+      btn.disabled = false; btn.textContent = old;
+    }
+  });
+
+  loadProducts();
+  updateSummary();
+  if (location.hash === "#widerruf") openWithdraw();
+})();
+</script>
+</body>
+</html>
