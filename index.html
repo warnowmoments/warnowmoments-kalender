@@ -306,7 +306,7 @@
       <div id="cal-nextfree" class="nextfree" style="display:none;"></div>
       <div id="cal-individual" class="individual" style="display:none;"></div>
       <div id="winter-hint" class="winter-hint" style="display:none;">
-        <b>Winterhinweis:</b> Wir fahren auch im Winter, solange die Warnow eisfrei ist. Ist sie zugefroren, melden wir uns bei Ihnen und bieten Ihnen einen Ersatztermin an.
+        <b>Winterhinweis:</b> Wir fahren auch im Winter, solange die Warnow eisfrei ist. Ist sie zugefroren, melden wir uns bei dir und bieten dir einen Ersatztermin an.
       </div>
 
       <div class="tl-wrap" id="cal-timeline-wrap" style="display:none;">
@@ -463,7 +463,7 @@
         </label>
       </div>
       <div id="drinks-hint" class="drinks-hint" style="display:none;">
-        <b>Getränkepaket:</b> Die Zusammenstellung übernehmen wir für Sie. Alles Weitere besprechen wir nach Ihrer Anfrage.
+        <b>Getränkepaket:</b> Die Zusammenstellung übernehmen wir für dich. Alles Weitere besprechen wir nach deiner Anfrage.
       </div>
     </div>
     <div style="margin-top:16px">
@@ -473,12 +473,12 @@
 
     <div class="checkbox-row" style="margin-top: 24px;">
       <input type="checkbox" id="copyCustomer" />
-      <label for="copyCustomer">Bitte senden Sie mir eine Kopie dieser Anfrage an meine E-Mail-Adresse.</label>
+      <label for="copyCustomer">Schickt mir bitte eine Kopie dieser Anfrage an meine E-Mail-Adresse.</label>
     </div>
     <div class="checkbox-row">
       <input type="checkbox" id="privacy" required />
       <label for="privacy">
-        Informationen zur Verarbeitung Ihrer personenbezogenen Daten finden Sie in unserer <a href="https://warnowmoments.de/datenschutzerklaerung" target="_blank" rel="noopener">Datenschutzerklärung</a>. Wir verwenden Ihre Angaben zur Bearbeitung Ihrer Anfrage und zur Kommunikation über den gewünschten Miettermin.
+        Informationen zur Verarbeitung deiner personenbezogenen Daten findest du in unserer <a href="https://warnowmoments.de/datenschutzerklaerung" target="_blank" rel="noopener">Datenschutzerklärung</a>. Wir verwenden deine Angaben zur Bearbeitung deiner Anfrage und zur Kommunikation über den gewünschten Miettermin.
       </label>
     </div>
 
@@ -505,7 +505,7 @@
     </div>
 
     <p class="muted" style="margin-top:20px; text-align: center; font-size: 13px;">
-      Bitte erscheinen Sie 15 Minuten vor dem vereinbarten Mietbeginn zur Einweisung. Das Floß muss spätestens zum vereinbarten Ende der Mietzeit am Rückgabeort zurückgegeben sein. Eine verspätete Ankunft verlängert die Mietzeit nicht automatisch.
+      Bitte sei 15 Minuten vor dem vereinbarten Mietbeginn zur Einweisung da. Das Floß muss spätestens zum vereinbarten Ende der Mietzeit am Rückgabeort zurückgegeben sein. Eine verspätete Ankunft verlängert die Mietzeit nicht automatisch.
     </p>
   </div>
 </div>
@@ -954,7 +954,7 @@
     if(!privacyEl.checked) {
       privacyEl.style.outline = "2px solid var(--c-error)";
       privacyEl.style.outlineOffset = "2px";
-      if(!firstErrorEl) { firstErrorEl = privacyEl; setError("Bitte stimmen Sie der Datenschutzerklärung zu."); }
+      if(!firstErrorEl) { firstErrorEl = privacyEl; setError("Bitte stimme der Datenschutzerklärung zu."); }
       isValid = false;
     }
 
@@ -1032,7 +1032,7 @@
 
       if(res.ok){
         ctaEl.textContent = "Erfolgreich gesendet ✓";
-        setCtaStatus("Vielen Dank! Ihre unverbindliche Anfrage wurde übermittelt. Wir prüfen Ihren Wunschtermin und melden uns bei Ihnen. Diese Nachricht ist noch keine Buchungsbestätigung.");
+        setCtaStatus("Vielen Dank! Deine unverbindliche Anfrage wurde übermittelt. Wir prüfen deinen Wunschtermin und melden uns bei dir. Diese Nachricht ist noch keine Buchungsbestätigung.");
         nameEl.value = ""; emailEl.value = ""; phoneEl.value = ""; messageEl.value = "";
         privacyEl.checked = false; copyCustomerEl.checked = false;
 
@@ -1045,7 +1045,7 @@
       resetTurnstile();
       throw new Error("Serverfehler");
     } catch(e){
-      setError("Senden fehlgeschlagen. Bitte nutzen Sie unser Kontaktformular.");
+      setError("Senden fehlgeschlagen. Bitte nutze unser Kontaktformular.");
       ctaEl.textContent = oldText;
     } finally {
       ctaEl.disabled = false;
@@ -1300,7 +1300,7 @@
       btn.addEventListener("click", () => goToDay(next.iso));
       box.appendChild(btn);
     } else {
-      p.textContent += " Bitte wählen Sie einen anderen Tag oder nehmen Sie Kontakt mit uns auf.";
+      p.textContent += " Bitte wähle einen anderen Tag oder nimm Kontakt mit uns auf.";
     }
   }
 
@@ -1320,7 +1320,7 @@
     title.textContent = "Individuelle Fahrt nach Absprache";
     const p = document.createElement("p");
     const times = listDE(segs.map(([a, b]) => `${fmtHM(a)} – ${fmtHM(b)} Uhr`));
-    p.textContent = `Außerhalb der festen Zeitfenster ist an diesem Tag noch Zeit frei: ${times}. Nach individueller Absprache ist hier eine Fahrt möglich. Bitte nehmen Sie dazu Kontakt mit uns auf.`;
+    p.textContent = `Außerhalb der festen Zeitfenster ist an diesem Tag noch Zeit frei: ${times}. Nach individueller Absprache ist hier eine Fahrt möglich. Bitte nimm dazu Kontakt mit uns auf.`;
     const link = document.createElement("a");
     link.className = "btn2";
     link.href = document.getElementById("cta2")?.href || "https://warnowmoments.de/contact";
