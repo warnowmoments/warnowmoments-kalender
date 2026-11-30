@@ -146,12 +146,12 @@
 
       <div id="value-block" hidden>
         <h3>Wertgutschein</h3>
-        <p class="muted" id="value-desc">Betrag frei wählbar. Für alle Floßtouren; ist die Tour teurer, zahlen Sie die Differenz, ein Restguthaben bleibt erhalten.</p>
+        <p class="muted" id="value-desc">Betrag frei wählbar. Für alle Floßtouren; ist die Tour teurer, zahlst du die Differenz, ein Restguthaben bleibt erhalten.</p>
         <div class="amounts" id="value-list" role="radiogroup" aria-label="Wertgutschein"></div>
         <div id="free-value" hidden>
           <input type="radio" name="product" id="value-radio" value="" hidden />
           <div class="chips" id="value-chips" aria-label="Schnellauswahl Betrag"></div>
-          <label class="f" for="amount">Ihr Wunschbetrag</label>
+          <label class="f" for="amount">Dein Wunschbetrag</label>
           <div class="amount-field"><input id="amount" type="number" inputmode="numeric" min="25" max="1000" step="1" placeholder="z. B. 80" aria-describedby="value-desc" /><span>€</span></div>
         </div>
       </div>
@@ -163,7 +163,7 @@
       </div>
 
       <div class="note">
-        <b>So funktioniert's:</b> Sie bestellen hier und überweisen den Betrag. Sobald die Zahlung bei uns eingegangen ist, schicken wir Ihnen den persönlichen Gutschein mit Gutscheincode als PDF per E-Mail, in der Regel innerhalb von 2 Werktagen.
+        <b>So funktioniert's:</b> Du bestellst hier und überweist den Betrag. Sobald die Zahlung bei uns eingegangen ist, schicken wir dir den persönlichen Gutschein mit Gutscheincode als PDF per E-Mail, in der Regel innerhalb von 2 Werktagen.
       </div>
     </div>
 
@@ -179,7 +179,7 @@
 
   <div class="col">
     <div class="card">
-      <h2>3. Ihre Daten</h2>
+      <h2>3. Deine Daten</h2>
       <p class="muted">Diese Angaben brauchen wir für die Rechnung.</p>
       <label class="f" for="name">Vor- und Nachname</label>
       <input id="name" type="text" autocomplete="name" maxlength="120" placeholder="Max Mustermann" />
@@ -211,13 +211,13 @@
         <div class="sum-row sum-total"><span>Gesamtpreis</span><span id="sum-price">–</span></div>
         <div class="muted" style="text-align:right">inkl. 19 % MwSt.</div>
       </div>
-      <p class="muted" style="margin-top:12px">Die Bankverbindung erhalten Sie direkt nach der Bestellung auf dieser Seite und per E-Mail. Gutscheinbedingungen: einlösbar ausschließlich für Floßtouren mit Eventfloß-Miete, nicht für Speisen, Getränke oder Grillpakete; Einlösung nach Terminvereinbarung und Verfügbarkeit; gültig bis zum 31.12. des dritten Jahres nach Ausstellung; keine Barauszahlung.</p>
+      <p class="muted" style="margin-top:12px">Die Bankverbindung erhältst du direkt nach der Bestellung auf dieser Seite und per E-Mail. Gutscheinbedingungen: einlösbar ausschließlich für Floßtouren mit Eventfloß-Miete, nicht für Speisen, Getränke oder Grillpakete; Einlösung nach Terminvereinbarung und Verfügbarkeit; gültig bis zum 31.12. des dritten Jahres nach Ausstellung; keine Barauszahlung.</p>
 
       <div class="checkbox-row">
         <input type="checkbox" id="terms" />
         <label for="terms">Ich akzeptiere die <a id="agb-link" href="#" target="_blank" rel="noopener">AGB</a> und habe die <button type="button" class="linkbtn" id="show-widerruf">Widerrufsbelehrung</button> zur Kenntnis genommen.</label>
       </div>
-      <p class="muted" style="margin:10px 4px 0">Informationen zur Verarbeitung Ihrer Daten finden Sie in unserer <a id="ds-link" href="#" target="_blank" rel="noopener">Datenschutzerklärung</a>. Wir verwenden Ihre Angaben zur Abwicklung der Bestellung.</p>
+      <p class="muted" style="margin:10px 4px 0">Informationen zur Verarbeitung deiner Daten findest du in unserer <a id="ds-link" href="#" target="_blank" rel="noopener">Datenschutzerklärung</a>. Wir verwenden deine Angaben zur Abwicklung der Bestellung.</p>
 
       <div class="turnstile-wrap">
         <div class="cf-turnstile" data-sitekey="0x4AAAAAAChfQbeBvxdGxiJu" data-error-callback="wmTurnstileError"></div>
@@ -235,51 +235,51 @@
 </div>
 
 <div id="success-view" class="card success" hidden>
-  <h2>Vielen Dank für Ihre Bestellung!</h2>
-  <p>Ihre Bestellnummer: <b id="ok-number"></b></p>
-  <p>Bitte überweisen Sie <b id="ok-amount"></b> bis zum <b id="ok-due"></b> auf folgendes Konto:</p>
+  <h2>Vielen Dank für deine Bestellung!</h2>
+  <p>Deine Bestellnummer: <b id="ok-number"></b></p>
+  <p>Bitte überweise <b id="ok-amount"></b> bis zum <b id="ok-due"></b> auf folgendes Konto:</p>
   <div class="bank">
     <div class="sum-row"><span>Kontoinhaber</span><span>CJ Warnow Moments UG (haftungsbeschränkt)</span></div>
     <div class="sum-row"><span>IBAN</span><span>DE90 1001 0123 4116 6166 50</span></div>
     <div class="sum-row"><span>BIC</span><span>QNTODEB2XXX</span></div>
     <div class="sum-row"><span>Verwendungszweck</span><span id="ok-ref"></span></div>
   </div>
-  <p>Sobald die Zahlung bei uns eingegangen ist, schicken wir Ihnen den Gutschein als PDF an <b id="ok-email"></b>, in der Regel innerhalb von 2 Werktagen.</p>
-  <p class="muted" id="ok-mail-note">Eine Bestätigung mit allen Angaben und der Widerrufsbelehrung haben wir Ihnen gerade per E-Mail geschickt. Bitte prüfen Sie auch Ihren Spam-Ordner.</p>
+  <p>Sobald die Zahlung bei uns eingegangen ist, schicken wir dir den Gutschein als PDF an <b id="ok-email"></b>, in der Regel innerhalb von 2 Werktagen.</p>
+  <p class="muted" id="ok-mail-note">Eine Bestätigung mit allen Angaben und der Widerrufsbelehrung haben wir dir gerade per E-Mail geschickt. Bitte schau auch in deinen Spam-Ordner.</p>
   <button class="btn" id="again-btn" type="button" style="margin-top:12px;max-width:320px">Weiteren Gutschein bestellen</button>
 </div>
 
 <div id="withdraw-view" class="card withdraw" hidden>
   <h2>Vertrag widerrufen</h2>
   <div id="wd-form">
-    <p>Hier können Sie Ihren über diese Seite geschlossenen Vertrag über den Kauf eines Gutscheins widerrufen. Die Widerrufsfrist beträgt 14 Tage ab dem Tag der Bestellung.</p>
-    <label class="f" for="wd-name">Ihr Name</label>
+    <p>Hier kannst du deinen über diese Seite geschlossenen Vertrag über den Kauf eines Gutscheins widerrufen. Die Widerrufsfrist beträgt 14 Tage ab dem Tag der Bestellung.</p>
+    <label class="f" for="wd-name">Dein Name</label>
     <input id="wd-name" type="text" autocomplete="name" maxlength="120" placeholder="Max Mustermann" />
     <label class="f" for="wd-email">E-Mail-Adresse <span class="opt">(hierhin schicken wir die Eingangsbestätigung)</span></label>
     <input id="wd-email" type="email" autocomplete="email" maxlength="254" placeholder="mail@beispiel.de" />
-    <label class="f" for="wd-order">Bestellnummer <span class="opt">(steht in Ihrer Bestellbestätigung, z. B. GB-2026-0001; falls nicht zur Hand, bitte leer lassen)</span></label>
+    <label class="f" for="wd-order">Bestellnummer <span class="opt">(steht in deiner Bestellbestätigung, z. B. GB-2026-0001; falls nicht zur Hand, bitte leer lassen)</span></label>
     <input id="wd-order" type="text" maxlength="40" placeholder="GB-2026-0001" autocapitalize="characters" />
-    <div class="decl"><b>Ihre Erklärung:</b> Hiermit widerrufe ich den von mir abgeschlossenen Vertrag über den Kauf eines Gutscheins.</div>
+    <div class="decl"><b>Deine Erklärung:</b> Hiermit widerrufe ich den von mir abgeschlossenen Vertrag über den Kauf eines Gutscheins.</div>
     <div class="turnstile-wrap"><div id="wd-turnstile"></div></div>
     <p class="error" id="wd-err" hidden></p>
     <div class="actions">
       <button class="btn" id="wd-confirm" type="button">Widerruf bestätigen</button>
       <button class="btn-outline" id="wd-cancel" type="button">Abbrechen</button>
     </div>
-    <p class="muted" style="margin-top:14px">Sie können den Widerruf auch per E-Mail an kontakt@warnowmoments.de oder per Post an CJ Warnow Moments UG (haftungsbeschränkt), Am Strande 18, 18055 Rostock erklären.</p>
+    <p class="muted" style="margin-top:14px">Du kannst den Widerruf auch per E-Mail an kontakt@warnowmoments.de oder per Post an CJ Warnow Moments UG (haftungsbeschränkt), Am Strande 18, 18055 Rostock erklären.</p>
   </div>
   <div id="wd-done" hidden>
     <div class="wd-ok">
-      <h3>Ihre Widerrufserklärung ist bei uns eingegangen.</h3>
-      <p style="margin:0">Eingegangen am <b id="wd-time"></b>. Eine Eingangsbestätigung mit dem Inhalt Ihrer Erklärung haben wir an <b id="wd-mail"></b> geschickt.</p>
+      <h3>Deine Widerrufserklärung ist bei uns eingegangen.</h3>
+      <p style="margin:0">Eingegangen am <b id="wd-time"></b>. Eine Eingangsbestätigung mit dem Inhalt deiner Erklärung haben wir an <b id="wd-mail"></b> geschickt.</p>
     </div>
-    <p class="muted" id="wd-mail-note" style="margin-top:12px">Ist Ihr Widerruf fristgerecht eingegangen, erstatten wir Ihnen bereits geleistete Zahlungen spätestens 14 Tage nach Eingang. Haben Sie noch nicht bezahlt, müssen Sie nichts weiter tun.</p>
+    <p class="muted" id="wd-mail-note" style="margin-top:12px">Ist dein Widerruf fristgerecht eingegangen, erstatten wir dir bereits geleistete Zahlungen spätestens 14 Tage nach Eingang. Hast du noch nicht bezahlt, musst du nichts weiter tun.</p>
     <button class="btn-outline" id="wd-back" type="button" style="margin-top:6px">Zurück zur Gutscheinseite</button>
   </div>
 </div>
 
 <div class="withdraw-entry" id="withdraw-entry">
-  <span>Sie haben hier einen Gutschein bestellt und möchten den Vertrag widerrufen?</span>
+  <span>Du hast hier einen Gutschein bestellt und möchtest den Vertrag widerrufen?</span>
   <button type="button" class="btn-outline" id="withdraw-open">Vertrag widerrufen</button>
 </div>
 
@@ -356,7 +356,7 @@
     $("value-radio").value = p.code;
     const amt = $("amount");
     amt.min = String(p.min_amount); amt.max = String(p.max_amount);
-    $("value-desc").textContent = `Betrag frei wählbar ab ${eur(p.min_amount).replace(",00", "")} (volle Euro, bis ${eur(p.max_amount).replace(",00", "")}). Für alle Floßtouren; ist die Tour teurer, zahlen Sie die Differenz, ein Restguthaben bleibt erhalten.`;
+    $("value-desc").textContent = `Betrag frei wählbar ab ${eur(p.min_amount).replace(",00", "")} (volle Euro, bis ${eur(p.max_amount).replace(",00", "")}). Für alle Floßtouren; ist die Tour teurer, zahlst du die Differenz, ein Restguthaben bleibt erhalten.`;
     [25, 50, 75, 100, 150].filter(v => v >= p.min_amount && v <= p.max_amount).forEach(v => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "chip"; b.dataset.v = String(v); b.textContent = v + " €";
@@ -405,7 +405,7 @@
       $("tour-block").hidden = !tours.length;
       $("products-state").hidden = true;
     } catch(e) {
-      $("products-state").textContent = "Die Gutscheine konnten gerade nicht geladen werden. Bitte laden Sie die Seite neu oder schreiben Sie uns an kontakt@warnowmoments.de.";
+      $("products-state").textContent = "Die Gutscheine konnten gerade nicht geladen werden. Bitte lade die Seite neu oder schreib uns an kontakt@warnowmoments.de.";
       $("products-state").style.color = "var(--c-error)";
       $("order-btn").disabled = true;
     }
@@ -429,14 +429,14 @@
 
   function validate(){
     const fields = [
-      ["name", v => v.length >= 3, "Bitte Ihren vollständigen Namen angeben."],
+      ["name", v => v.length >= 3, "Bitte deinen vollständigen Namen angeben."],
       ["street", v => v.length >= 3, "Bitte Straße und Hausnummer angeben."],
       ["zip", v => /^[0-9A-Za-z][0-9A-Za-z -]{2,9}$/.test(v), "Bitte eine gültige Postleitzahl angeben."],
       ["city", v => v.length >= 2, "Bitte den Ort angeben."],
       ["email", v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Bitte eine gültige E-Mail-Adresse angeben."],
     ];
     const sel = selected();
-    if (!sel) { setError("Bitte wählen Sie einen Gutschein aus."); $("value-block").scrollIntoView({ behavior: "smooth", block: "center" }); return false; }
+    if (!sel) { setError("Bitte wähle einen Gutschein aus."); $("value-block").scrollIntoView({ behavior: "smooth", block: "center" }); return false; }
     if (sel.free_amount && !amountOk(sel)) {
       $("amount").classList.add("input-error"); $("amount").focus();
       setError(`Bitte einen Betrag zwischen ${eur(sel.min_amount).replace(",00", "")} und ${eur(sel.max_amount).replace(",00", "")} in vollen Euro eingeben.`);
@@ -446,7 +446,7 @@
       const el = $(id);
       if (!ok(el.value.trim())) { el.classList.add("input-error"); setError(msg); el.focus(); return false; }
     }
-    if (!$("terms").checked) { setError("Bitte akzeptieren Sie die AGB und bestätigen Sie die Widerrufsbelehrung."); $("terms").focus(); return false; }
+    if (!$("terms").checked) { setError("Bitte akzeptiere die AGB und bestätige die Widerrufsbelehrung."); $("terms").focus(); return false; }
     return true;
   }
 
@@ -457,7 +457,7 @@
     setError("");
     if (!validate()) return;
     const token = turnstileToken();
-    if (!token) { setError("Bitte schließen Sie die Sicherheitsprüfung ab."); return; }
+    if (!token) { setError("Bitte schließe die Sicherheitsprüfung ab."); return; }
     const p = selected();
     const btn = $("order-btn"), old = btn.textContent;
     btn.disabled = true; btn.textContent = "Bestellung wird gesendet …";
@@ -493,15 +493,15 @@
       $("ok-due").textContent = dateDE(out.payment_due_on);
       $("ok-email").textContent = out.buyer_email;
       $("ok-mail-note").textContent = out.customer_mail === false
-        ? "Die Bestätigungs-E-Mail konnte leider nicht zugestellt werden. Wir melden uns bei Ihnen. Bitte notieren Sie sich die Bestellnummer."
-        : "Eine Bestätigung mit allen Angaben und der Widerrufsbelehrung haben wir Ihnen gerade per E-Mail geschickt. Bitte prüfen Sie auch Ihren Spam-Ordner.";
+        ? "Die Bestätigungs-E-Mail konnte leider nicht zugestellt werden. Wir melden uns bei dir. Bitte notiere dir die Bestellnummer."
+        : "Eine Bestätigung mit allen Angaben und der Widerrufsbelehrung haben wir dir gerade per E-Mail geschickt. Bitte schau auch in deinen Spam-Ordner.";
       $("order-view").hidden = true;
       $("success-view").hidden = false;
       window.scrollTo(0, 0);
       try { window.parent?.postMessage({ type: "wm-iframe-scrolltop" }, "*"); } catch(e){}
       postHeight();
     } catch(e) {
-      setError(e.message + " Falls das Problem bleibt, schreiben Sie uns an kontakt@warnowmoments.de.");
+      setError(e.message + " Falls das Problem bleibt, schreib uns an kontakt@warnowmoments.de.");
     } finally {
       btn.disabled = false; btn.textContent = old;
     }
@@ -567,11 +567,11 @@
   $("wd-confirm").addEventListener("click", async () => {
     wdError("");
     const name = $("wd-name").value.trim(), email = $("wd-email").value.trim(), nr = $("wd-order").value.trim();
-    if (name.length < 2) { $("wd-name").classList.add("input-error"); $("wd-name").focus(); wdError("Bitte geben Sie Ihren Namen an."); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("wd-email").classList.add("input-error"); $("wd-email").focus(); wdError("Bitte geben Sie eine gültige E-Mail-Adresse für die Eingangsbestätigung an."); return; }
+    if (name.length < 2) { $("wd-name").classList.add("input-error"); $("wd-name").focus(); wdError("Bitte gib deinen Namen an."); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("wd-email").classList.add("input-error"); $("wd-email").focus(); wdError("Bitte gib eine gültige E-Mail-Adresse für die Eingangsbestätigung an."); return; }
     let token = "";
     try { token = (window.turnstile && window.turnstile.getResponse(wdWidget ?? undefined)) || ""; } catch(e) {}
-    if (!token) { wdError("Bitte schließen Sie die Sicherheitsprüfung ab."); return; }
+    if (!token) { wdError("Bitte schließe die Sicherheitsprüfung ab."); return; }
     const btn = $("wd-confirm"), old = btn.textContent;
     btn.disabled = true; btn.textContent = "Widerruf wird gesendet …";
     try {
@@ -583,19 +583,19 @@
       const out = await res.json().catch(() => ({}));
       if (!res.ok || !out.success) {
         try { window.turnstile && window.turnstile.reset(wdWidget ?? undefined); } catch(e) {}
-        throw new Error(out.message || "Ihr Widerruf konnte gerade nicht gesendet werden.");
+        throw new Error(out.message || "Dein Widerruf konnte gerade nicht gesendet werden.");
       }
       $("wd-time").textContent = out.received_at_text;
       $("wd-mail").textContent = out.email;
       if (out.confirmation_mail === false) {
-        $("wd-mail-note").textContent = "Die Eingangsbestätigung konnte leider nicht zugestellt werden. Ihr Widerruf ist trotzdem bei uns eingegangen; wir melden uns bei Ihnen.";
+        $("wd-mail-note").textContent = "Die Eingangsbestätigung konnte leider nicht zugestellt werden. Dein Widerruf ist trotzdem bei uns eingegangen; wir melden uns bei dir.";
       }
       $("wd-form").hidden = true; $("wd-done").hidden = false;
       withdrawToken = newToken();
       ["wd-name", "wd-email", "wd-order"].forEach(id => { $(id).value = ""; });
       postHeight();
     } catch(e) {
-      wdError(e.message + " Sie können den Widerruf auch per E-Mail an kontakt@warnowmoments.de erklären.");
+      wdError(e.message + " Du kannst den Widerruf auch per E-Mail an kontakt@warnowmoments.de erklären.");
     } finally {
       btn.disabled = false; btn.textContent = old;
     }
